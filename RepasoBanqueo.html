@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Repaso Inteligente - MorganoMedic</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        :root {
+            --verde-principal: #20807C;
+            --menta-tech: #48E5C2;
+            --texto-principal: #1D2734;
+            --fondo-principal: #F4F7F5;
+            --superficie-color: #FFFFFF;
+            --borde-color: #EAEBEB;
+            --font-titulos: 'Poppins', sans-serif;
+            --font-cuerpo: 'Inter', sans-serif;
+        }
+        body {
+            font-family: var(--font-cuerpo);
+            background-color: var(--fondo-principal);
+            color: var(--texto-principal);
+        }
+        .main-title { font-family: var(--font-titulos); }
+
+        /* Estilos para el interruptor (toggle switch) */
+        .switch { position: relative; display: inline-block; width: 52px; height: 28px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc; transition: .4s; border-radius: 28px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 20px; width: 20px;
+            left: 4px; bottom: 4px; background-color: white;
+            transition: .4s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--verde-principal); }
+        input:focus + .slider { box-shadow: 0 0 1px var(--verde-principal); }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        /* Estilos de tarjetas y opciones */
+        .question-card {
+            background-color: var(--superficie-color);
+            border: 1px solid var(--borde-color);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: all 0.2s ease-in-out;
+        }
+        
+        /* Estilo para la respuesta CORRECTA (Siempre verde) */
+        .option-item.correct-answer {
+            background-color: #e8f2f2;
+            border-left: 4px solid var(--verde-principal);
+            font-weight: 600;
+            color: #0f5132;
+        }
+        
+        /* Estilo para la respuesta INCORRECTA que marcó el usuario (Rojo) */
+        .option-item.user-error {
+            background-color: #fef2f2;
+            border-left: 4px solid #ef4444;
+            color: #991b1b;
+        }
+
+        .option-item {
+            background-color: var(--fondo-principal);
+            border: 1px solid var(--borde-color);
+        }
+        .back-button {
+            transition: opacity 0.2s ease-in-out;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+        }
+        .back-button:hover {
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="page-wrapper" id="page-wrapper">
+        <nav class="hidden lg:flex fixed top-0 left-0 h-full z-10 flex-col items-center gap-12 w-20 border-r border-gray-200 bg-white py-8">
+            <a href="/morganoboard">
+                <img src="https://i.ibb.co/Sw432PWW/Icono-Verde.png" alt="MorganoMedic Isotipo" class="h-11 w-auto">
+            </a>
+            <div class="flex flex-col gap-6">
+                <a href="https://morganomedic.com/morganoboard/" class="text-green-700 bg-green-50 p-3 rounded-lg"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg></a>
+            </div>
+        </nav>
+
+        <div class="lg:pl-20">
+            <div class="max-w-4xl mx-auto p-4 sm:p-6 lg:p-8">
+                
+                <div class="mb-6">
+                    <button onclick="window.location.href='https://morganomedic.com/morganoboard/'" class="back-button inline-flex items-center gap-2 text-sm font-semibold" style="color: var(--verde-principal);">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                        Volver al Dashboard
+                    </button>
+                </div>
+
+                <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 pb-4 border-b border-gray-200">
+                    <div class="flex items-center gap-4">
+                        <img src="https://i.ibb.co/gNFCHMN/Llamita2.png" alt="Morgui Motivadora" class="h-16 w-auto">
+                        <div>
+                            <h1 class="text-2xl md:text-3xl font-bold main-title text-gray-800">Repaso Inteligente</h1>
+                            <p class="text-gray-600 mt-1">Revisa tus errores y aprende del fundamento.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 mt-4 sm:mt-0 flex-shrink-0">
+                        <span class="font-semibold text-gray-700 text-sm">Solo falladas</span>
+                        <label class="switch">
+                            <input type="checkbox" id="filter-toggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </header>
+
+                <main id="questions-container">
+                    <div id="loading-state" class="text-center py-10">
+                        <p class="text-lg font-semibold text-gray-700">Analizando tus respuestas...</p>
+                        <div class="space-y-6 mt-4 animate-pulse">
+                            <div class="bg-gray-200 h-32 rounded-lg"></div>
+                            <div class="bg-gray-200 h-32 rounded-lg"></div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 1. CONFIGURACIÓN (REEMPLAZAR CREDENCIALES)
+        const SUPABASE_URL = 'https://julvopsuooinryzugwws.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp1bHZvcHN1b29pbnJ5enVnd3dzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM2NjM2NzgsImV4cCI6MjA3OTIzOTY3OH0.60LByxBPXlT3seGc-Xt7zAJDHcPXp7sHuQJCDUgsNho';
+
+        let supabase;
+        try {
+            supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        } catch(e) { console.error("Error Supabase", e); }
+
+        // 2. ESTADO
+        let state = {
+            currentUser: null,
+            allQuestions: [],
+            currentFilter: 'failed' // 'failed' o 'all'
+        };
+
+        const questionsContainer = document.getElementById('questions-container');
+        const filterToggle = document.getElementById('filter-toggle');
+
+        // 3. INICIALIZACIÓN
+        async function initializeReview() {
+            try {
+                // A. Auth
+                const { data: { user }, error: authError } = await supabase.auth.getUser();
+                if (authError || !user) {
+                    window.location.href = 'https://morganomedic.com/login';
+                    return;
+                }
+                state.currentUser = user;
+                
+                // B. Params
+                const urlParams = new URLSearchParams(window.location.search);
+                const resultadoId = urlParams.get('resultadoId');
+                
+                if (!resultadoId) throw new Error("No se especificó un ID de resultado.");
+                
+                // C. RPC Call (Nueva Función SQL)
+                const { data, error } = await supabase.rpc('get_banqueo_review', { 
+                    p_user_id: state.currentUser.id,
+                    p_resultado_id: resultadoId
+                });
+
+                if (error) throw new Error(error.message);
+                if (!data.success || !data.questions) throw new Error(data.message || "Error de datos.");
+
+                state.allQuestions = data.questions;
+                renderQuestions();
+
+            } catch (error) {
+                questionsContainer.innerHTML = `
+                    <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded-md" role="alert">
+                        <p class="font-bold">Error</p>
+                        <p>${error.message}</p>
+                        <button onclick="window.history.back()" class="mt-2 underline">Volver</button>
+                    </div>`;
+            }
+        }
+        
+        // 4. RENDERIZADO
+        function renderQuestions() {
+            questionsContainer.innerHTML = '';
+            
+            const questionsToRender = state.currentFilter === 'failed'
+                ? state.allQuestions.filter(q => q.studentFailed)
+                : state.allQuestions;
+
+            if (questionsToRender.length === 0) {
+                let message = state.currentFilter === 'failed'
+                    ? `<div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 rounded-md" role="alert">
+                         <p class="font-bold text-lg">¡Impecable!</p>
+                         <p>No fallaste ninguna pregunta en este banqueo. ¡Sigue así!</p>
+                         <button onclick="document.getElementById('filter-toggle').click()" class="text-sm underline mt-2">Ver todas las preguntas</button>
+                       </div>`
+                    : `<div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 rounded-md">
+                         <p>No se encontraron preguntas para mostrar.</p>
+                       </div>`;
+                questionsContainer.innerHTML = message;
+                return;
+            }
+
+            const fragment = document.createDocumentFragment();
+            
+            questionsToRender.forEach((question, index) => {
+                const card = document.createElement('div');
+                card.className = 'question-card rounded-lg p-5 md:p-6 mb-6';
+                
+                // Badge de estado
+                let badge = question.studentFailed
+                    ? `<span class="bg-red-100 text-red-800 text-xs font-medium px-2.5 py-1 rounded-full">Fallada</span>`
+                    : `<span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-1 rounded-full">Correcta</span>`;
+
+                // Generar opciones
+                let optionsHtml = question.opciones.map((opcion, i) => {
+                    const optionIndex = i + 1;
+                    const isCorrect = optionIndex === question.respuestaCorrecta;
+                    const isSelectedByUser = optionIndex === question.userAnswer;
+                    
+                    let optionClass = '';
+                    
+                    // Lógica de colores:
+                    if (isCorrect) {
+                        optionClass = 'correct-answer'; // Verde siempre para la correcta
+                    } else if (isSelectedByUser && !isCorrect) {
+                        optionClass = 'user-error'; // Rojo si el usuario la marcó y era mala
+                    }
+
+                    // Icono de estado en la opción
+                    let icon = '';
+                    if (isCorrect) icon = '&#9989;';
+                    else if (isSelectedByUser) icon = '&#10060;';
+
+                    return `
+                        <li class="p-3 rounded-md text-sm md:text-base option-item ${optionClass} flex items-center justify-between gap-2">
+                            <span><span class="font-semibold mr-2">${String.fromCharCode(65 + i)}.</span> ${opcion}</span>
+                            <span>${icon}</span>
+                        </li>`;
+                }).join('');
+
+                card.innerHTML = `
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4">
+                        <p class="text-base md:text-lg font-semibold text-gray-800 flex-1">
+                          <span class="text-gray-500 font-medium">#${index + 1}</span> 
+                          ${question.texto}
+                        </p>
+                        <div class="mt-2 sm:mt-0 sm:ml-4 flex-shrink-0">${badge}</div>
+                    </div>
+                    <ul class="space-y-2 mb-4">
+                        ${optionsHtml}
+                    </ul>
+                    <div class="bg-gray-50 p-4 rounded-md border-t border-gray-200">
+                        <h4 class="font-bold text-sm text-gray-900 mb-1" style="color: var(--verde-principal);">Fundamento:</h4>
+                        <p class="text-sm text-gray-700 leading-relaxed">${question.fundamento}</p>
+                    </div>
+                `;
+                fragment.appendChild(card);
+            });
+            
+            questionsContainer.appendChild(fragment);
+        }
+
+        // Event Listener para el toggle
+        filterToggle.addEventListener('change', (event) => {
+            state.currentFilter = event.target.checked ? 'failed' : 'all';
+            renderQuestions();
+        });
+        
+        // Arrancar
+        initializeReview();
+    </script>
+</body>
+</html>

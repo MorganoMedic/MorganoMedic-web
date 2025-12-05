@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+    <html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>MorganoMedic | Preparación Inteligente para Futuros Médicos</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'mm-verde-principal': '#20807C',
+            'mm-verde-menta': '#48E5C2',
+            'mm-gris-oscuro': '#1D2734',
+            'mm-fondo-premium': '#13161C',
+            'mm-gris-claro': '#F4F7F5',
+            'mm-azul-grad': '#00B4D8',
+            'mm-error': '#FF6B6B',
+            'mm-success': '#28A745',
+          },
+          fontFamily: {
+            'sans': ['Inter', 'sans-serif'],
+            'poppins': ['Poppins', 'sans-serif'],
+          },
+        },
+      },
+    }
+    </script>
+
+    <style>
+        html {
+            min-height: 100%;
+            background-color: #13161C;
+            background-image: linear-gradient(145deg, #13161C 0%, #1D2734 60%, #20807C 110%);
+            background-attachment: fixed;
+        }
+        body { 
+            background-color: transparent;
+            font-family: 'Inter', 'sans-serif';
+            color: white;
+        }
+        .gradient-tech-flow {
+            background-image: linear-gradient(to right, #48E5C2, #00B4D8);
+        }
+        .program-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(72, 229, 194, 0.1);
+            border-color: #48E5C2;
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        #affiliate-banner {
+            display: none;
+            animation: fadeInDown 0.5s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-mm-fondo-premium text-white font-sans">
+
+<header class="bg-mm-fondo-premium/80 backdrop-blur-lg shadow-md fixed top-0 left-0 right-0 z-50">
+    <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+        <a href="#hero" class="flex-shrink-0">
+            <img src="https://i.ibb.co/9k43qpSZ/Logo-Blanco.png" alt="Logo de MorganoMedic" class="h-8 md:h-10">
+        </a>
+        <nav class="flex items-center space-x-4">
+            <a href="https://morganomedic.com/morganoboard/" class="px-4 md:px-5 py-2 rounded-lg font-bold text-white gradient-tech-flow hover:scale-105 transition-all duration-300 text-sm md:text-base">Ingresar</a>
+        </nav>
+    </div>
+</header>
+
+<!-- Contenedor para el Banner de Afiliado (se llenará con JS) -->
+<div id="affiliate-banner-container" class="pt-20"></div>
+
+<main class="container mx-auto px-4 pt-8 pb-12 sm:pt-12 sm:pb-16" id="hero">
+    <div class="text-center">
+        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-poppins font-bold text-white leading-tight mb-8">
+            Vamos a <span class="gradient-tech-flow bg-clip-text text-transparent">exigirte</span> hasta que logres tu plaza.
+        </h1>
+        <p class="text-base sm:text-lg md:text-xl text-gray-400 mb-8 max-w-2xl mx-auto">
+            Elige el programa que te llevará al éxito.
+        </p>
+
+        <div class="max-w-6xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-center items-stretch md:space-x-8 space-y-6 md:space-y-0">
+                <!-- Tarjetas de Programas -->
+                <a href="https://morganomedic.com/serums/" class="program-card group block w-full md:w-1/3 transition-all duration-300"> 
+                    <div class="bg-mm-gris-oscuro rounded-3xl shadow-xl p-6 md:p-8 border-4 border-transparent h-full flex flex-col justify-between items-center">
+                        <img src="https://i.ibb.co/xqrQGp68/Llamita-Serums.png" alt="Mascota Morgui para SERUMS" class="hidden sm:block h-20 sm:h-24 mx-auto mb-3 sm:mb-4">
+                        <h3 class="text-xl sm:text-2xl font-poppins font-bold text-white group-hover:text-mm-verde-menta transition-colors duration-300">SERUMS 2026-I</h3>
+                        <p class="text-gray-400 mt-2 text-sm sm:text-base">La preparación más completa para tu examen.</p>
+                    </div>
+                </a>
+                <a href="https://morganomedic.com/enam/" class="program-card group block w-full md:w-1/3 transition-all duration-300">
+                    <div class="bg-mm-gris-oscuro rounded-3xl shadow-xl p-6 md:p-8 border-4 border-transparent h-full flex flex-col justify-between items-center">
+                        <img src="https://i.ibb.co/ZQCS4n0/LLamita-ENAM.png" alt="Mascota Morgui para ENAM" class="hidden sm:block h-20 sm:h-24 mx-auto mb-3 sm:mb-4">
+                        <h3 class="text-xl sm:text-2xl font-poppins font-bold text-white group-hover:text-mm-verde-menta transition-colors duration-300">ENAM 2025-II</h3>
+                        <p class="text-gray-400 mt-2 text-sm sm:text-base">Domina el Examen Nacional de Medicina.</p>
+                    </div>
+                </a>
+                
+                <!-- 
+                    <a href="#" class="program-card group block w-full md:w-1/3 transition-all duration-300">
+                    <div class="bg-mm-gris-oscuro rounded-3xl shadow-xl p-6 md:p-8 border-4 border-transparent h-full flex flex-col justify-between items-center">
+                        <img src="https://i.ibb.co/NdLcHqNd/Llamita-residentado.png" alt="Mascota Morgui para Residentado" class="hidden sm:block h-20 sm:h-24 mx-auto mb-3 sm:mb-4">
+                        <h3 class="text-xl sm:text-2xl font-poppins font-bold text-white group-hover:text-mm-verde-menta transition-colors duration-300">Residentado</h3>
+                        <p class="text-gray-400 mt-2 text-sm sm:text-base">Tu camino hacia la especialización.</p>
+                    </div>
+                    </a>
+                -->
+                
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+// SCRIPT DE AFILIADOS V2.0 (SEGUIMIENTO Y BANNER DINÁMICO)
+(function() {
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwvrsoY40qGUuixjrkSWo6ZCtACUYrOHc-1k3zA2I3z51QPeyl7RyzNYXAg0xj2iynO/exec';
+	
+
+    const callApi = async (action, payload) => {
+        try {
+            const response = await fetch(SCRIPT_URL, {
+                method: 'POST',
+                body: JSON.stringify({ action, payload }),
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            });
+            if (!response.ok) throw new Error('Network response was not ok.');
+            return await response.json();
+        } catch (error) {
+            console.error('API Call Error:', error);
+            return { success: false, message: error.message };
+        }
+    };
+    
+    const showAffiliateBanner = (offer) => {
+        const bannerContainer = document.getElementById('affiliate-banner-container');
+        if (!bannerContainer) return;
+
+        bannerContainer.innerHTML = `
+            <div id="affiliate-banner" class="bg-mm-gris-oscuro border-b-4 border-mm-verde-menta text-white p-4 shadow-lg">
+                <div class="container mx-auto flex flex-col sm:flex-row items-center justify-center text-center sm:text-left space-y-2 sm:space-y-0 sm:space-x-4">
+                    <img src="https://i.ibb.co/gNFCHMN/Llamita2.png" alt="Morgui Motivadora" class="h-16 w-16 hidden sm:block">
+                    <div>
+                        <p class="font-poppins font-bold text-lg md:text-xl">¡Una invitación especial de ${offer.affiliateName}!</p>
+                        <p class="text-gray-300">Obtén un <span class="font-bold text-mm-verde-menta text-lg">${offer.discountPercentage}% DE DESCUENTO</span> exclusivo en tu inscripción.</p>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.getElementById('affiliate-banner').style.display = 'block';
+    };
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const refId = urlParams.get('ref');
+
+        if (refId) {
+            // 1. Guardar la cookie de seguimiento
+            const expires = new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toUTCString();
+            const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
+            document.cookie = \`morgano_ref_id=\${refId}; expires=\${expires}; path=/; SameSite=Lax\${secureFlag}\`;
+            
+            // 2. Limpiar la URL
+            const newUrl = \`\${window.location.protocol}//\${window.location.host}\${window.location.pathname}\`;
+            window.history.replaceState({ path: newUrl }, '', newUrl);
+			
+			// 3. Registrar el clic (sin esperar la respuesta para no retrasar al usuario)
+			callApi('trackAffiliateClick', { affiliateId: refId });
+
+            // 4. Obtener datos de la oferta y mostrar el banner
+            const response = await callApi('getAffiliateOfferDetails', { affiliateId: refId });
+            if (response.success && response.data) {
+                showAffiliateBanner(response.data);
+            }
+        }
+    });
+})();
+</script>
+
+</body>
+</html>

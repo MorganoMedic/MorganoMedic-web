@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>MorganoMedic | Tu preparación para el ENAM 2025</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Swiper.js v11 CSS for Slider -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    
+    <!-- Alpine.js v3 for Mobile Menu -->
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.10/dist/cdn.min.js" defer></script>
+    
+    <!-- Google Fonts (Poppins and Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom Tailwind Configuration for MorganoMedic -->
+    <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'mm-verde-principal': '#20807C',
+            'mm-verde-menta': '#48E5C2',
+            'mm-gris-oscuro': '#1D2734',
+            'mm-gris-claro': '#F4F7F5',
+            'mm-azul-grad': '#00B4D8',
+            'mm-fondo-premium': '#13161C',
+          },
+          fontFamily: {
+            'poppins': ['Poppins', 'sans-serif'],
+            'inter': ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+    </script>
+    
+    <style>
+        html, body { width: 100%; overflow-x: hidden; }
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: #13161C; /* Unique background for the entire website */
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .gradient-deep-dive {
+            background-image: linear-gradient(120deg, #20807C, #48E5C2);
+        }
+        .gradient-tech-flow {
+            background-image: linear-gradient(to right, #48E5C2, #00B4D8);
+        }
+        .hero-bg {
+            background-color: transparent; /* Inherits background from body */
+            background-image: radial-gradient(circle at top right, rgba(32, 128, 124, 0.2), transparent 40%),
+                                  radial-gradient(circle at bottom left, rgba(72, 229, 194, 0.15), transparent 50%);
+        }
+        /* Swiper Carousel Button Styles */
+        .swiper-button-next, .swiper-button-prev {
+            color: #48E5C2 !important;
+            background-color: rgba(29, 39, 52, 0.7);
+            border-radius: 9999px; /* fully rounded */
+            width: 44px !important;
+            height: 44px !important;
+            backdrop-filter: blur(5px);
+            border: 1px solid #2a3b4f;
+            transition: background-color 0.3s;
+        }
+        .swiper-button-next:hover, .swiper-button-prev:hover {
+            background-color: rgba(32, 128, 124, 0.5);
+        }
+        .swiper-button-next:after, .swiper-button-prev:after {
+            font-size: 20px !important;
+            font-weight: bold;
+        }
+        /* Allows card shadows to be visible outside the carousel */
+        .swiper, .swiper-slide {
+            overflow: visible !important;
+        }
+        .countdown-box {
+            background: rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        /* Card transition styles */
+        .program-card, .school-card, .doctor-card, .testimonials-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+        .program-card:hover, .school-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(72, 229, 194, 0.1);
+            border-color: #48E5C2;
+        }
+        .doctor-card:hover, .testimonials-card:hover {
+            transform: scale(1.05);
+            border-color: #48E5C2;
+            box-shadow: 0 8px 25px rgba(72, 229, 194, 0.25);
+        }
+        .feature-item.active {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-color: rgba(72, 229, 194, 0.5);
+        }
+        /* Removes default focus outline */
+        a:focus, button:focus, input:focus, select:focus, textarea:focus {
+            outline: none !important;
+            box-shadow: none !important;
+        }
+    </style>
+</head>
+<body class="font-inter text-gray-300">
+
+    <!-- Header -->
+    <header class="bg-mm-fondo-premium/80 backdrop-blur-lg shadow-md fixed top-0 left-0 right-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <a href="https://morganomedic.com/">
+                <img src="https://i.ibb.co/9k43qpSZ/Logo-Blanco.png" alt="Logo MorganoMedic" class="h-8 md:h-10 w-auto">
+            </a>
+            
+            <!-- Desktop Navigation -->
+            <nav class="hidden lg:flex items-center gap-8">
+                <a href="#cursos" class="text-white hover:text-mm-verde-menta transition-colors">Programas</a>
+                <a href="#precios" class="text-white hover:text-mm-verde-menta transition-colors">Planes</a>
+                <a href="#doctores" class="text-white hover:text-mm-verde-menta transition-colors">Doctores</a>
+            </nav>
+
+            <!-- Desktop Buttons -->
+            <div class="hidden lg:flex items-center gap-4">
+                <a href="morganoboard/" class="gradient-tech-flow text-white font-bold py-2 px-5 rounded-lg shadow-md hover:scale-105 transition-transform">Ingresar</a>
+            </div>
+
+            <!-- Mobile Buttons -->
+            <div class="lg:hidden flex items-center gap-4">
+                <a href="morganoboard/" class="gradient-tech-flow text-white font-bold py-2 px-5 rounded-lg shadow-md hover:scale-105 transition-transform">Ingresar</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Wrapper for unified background -->
+        <div class="hero-bg">
+            <!-- Hero Section -->
+            <section class="relative text-center flex flex-col justify-center items-center pt-24 pb-20 px-6 overflow-hidden min-h-[calc(100vh-80px)]">
+                <div class="mx-auto w-full max-w-7xl">
+                    <!-- Discount Banner -->
+                    <div id="discount-banner" class="mb-12">
+                        <div class="gradient-deep-dive rounded-2xl shadow-lg px-4 sm:px-6 md:px-8 py-3 max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-x-6 gap-y-3 text-center text-white">
+                            <div class="font-bold text-lg">
+                                <span class="opacity-70 line-through">S/ 650</span>
+                                <span class="mx-2">|</span>
+                                <span>Ahora S/ 199</span>
+                            </div>
+                            <div id="countdown" class="flex items-center gap-2 font-mono text-base">
+                                <span class="font-semibold mr-2 opacity-80 hidden md:inline">La oferta termina en:</span>
+                                <div class="countdown-box p-2 rounded-md text-sm"><span id="days">00</span><span class="text-xs">D</span></div>
+                                <span class="font-bold">:</span>
+                                <div class="countdown-box p-2 rounded-md text-sm"><span id="hours">00</span><span class="text-xs">H</span></div>
+                                <span class="font-bold">:</span>
+                                <div class="countdown-box p-2 rounded-md text-sm"><span id="minutes">00</span><span class="text-xs">M</span></div>
+                                <span class="font-bold">:</span>
+                                <div class="countdown-box p-2 rounded-md text-sm"><span id="seconds">00</span><span class="text-xs">S</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Title and CTA -->
+                    <div>
+                        <h1 class="font-poppins text-4xl md:text-6xl lg:text-7xl font-bold text-white max-w-4xl mx-auto leading-tight">
+                            Tu éxito en el <span class="gradient-tech-flow bg-clip-text text-transparent">ENAM 2025</span> empieza aquí.
+                        </h1>
+                        <p class="mt-6 text-lg md:text-xl text-gray-300 max-w-2xl mx-auto">Domina los conceptos clave, practica con simulacros ilimitados y asegura tu éxito con nuestra tecnología de estudio avanzada.</p>
+                        <a href="morganoboard/" class="mt-8 inline-block gradient-tech-flow text-white font-bold text-lg py-4 px-10 rounded-lg shadow-xl hover:scale-105 transition-transform">
+                            Empieza a estudiar gratis
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Social Proof: Universities -->
+            <section class="py-16 px-6">
+                <div class="mx-auto w-full max-w-7xl text-center">
+                    <p class="text-gray-500 font-semibold uppercase tracking-wider">ESTUDIANTES DE LAS MEJORES UNIVERSIDADES NOS ELIGEN</p>
+                    <div class="mt-8 flex flex-wrap justify-center items-center gap-x-8 md:gap-x-12 gap-y-6 opacity-70 grayscale">
+                        <img loading="lazy" src="https://i.ibb.co/qFDLkYKT/San-Marcos.png" alt="Logo Universidad San Marcos" class="h-10">
+                        <img loading="lazy" src="https://i.ibb.co/xqw33pq7/Logo-Unsaac.png" alt="Logo Unsaac" class="h-10">
+                        <img loading="lazy" src="https://i.ibb.co/mrHXS2Qb/Logo-Upc.png" alt="Logo UPC" class="h-10">
+                        <img loading="lazy" src="https://i.ibb.co/7dpCbbkq/Logo-Villarreal.png" alt="Logo Villarreal" class="h-10">
+                        <img loading="lazy" src="https://i.ibb.co/n8nBB56w/Logo-Cientifica-del-Sur.png" alt="Logo Cientifica del Sur" class="h-12">
+                        <img loading="lazy" src="https://i.ibb.co/bfPsTxH/Logo-San-Juan-Bautista.png" alt="Logo San Juan Bautista" class="h-12">
+                        <img loading="lazy" src="https://i.ibb.co/fGtRrRM3/Logo-UPN.png" alt="Logo UPN" class="h-10">
+                        <img loading="lazy" src="https://i.ibb.co/wrgJCJZ2/Logo-Usil.png" alt="Logo Usil" class="h-10">
+                        <img loading="lazy" src="https://i.ibb.co/sJNJW7Hw/Logo-UAP.png" alt="Logo UAP" class="h-10">
+                        <img loading="lazy" src="https://i.ibb.co/xKYRfGPw/Logo-Andina-del-cusco.png" alt="Logo Andina del Cusco" class="h-12">
+                        <img loading="lazy" src="https://i.ibb.co/KpxSgb1h/Logo-universidad-Peruana-de-los-andes.png" alt="Logo Universidad Peruana de los Andes" class="h-12">
+                        <img loading="lazy" src="https://i.ibb.co/V0L417q6/Universidad-Catolica-Sedes-Sapiens.png" alt="Logo Universidad Catolica Sedes Sapiens" class="h-12">
+                        <img loading="lazy" src="https://i.ibb.co/1YXkx0HJ/Logo-Nacional-del-centro-del-peru-huancayo.png" alt="Logo Nacional del centro del peru huancayo" class="h-12">
+                        <img loading="lazy" src="https://i.ibb.co/fYGrHj2w/Logo-universidad-los-angeles-de-Chimbote.webp" alt="Logo universidad los angeles de Chimbote" class="h-12">
+                        <img loading="lazy" src="https://i.ibb.co/HDMmr8sd/Universidad-Nacional-Intercultural-Amazonas.png" alt="Logo Universidad Nacional Intercultural Amazonas" class="h-12">
+                        <img loading="lazy" src="https://i.ibb.co/qFLDbghf/Logo-de-universidad-nacional-de-Ucayali.png" alt="Logo de universidad nacional de Ucayali" class="h-12">
+                    </div>
+                </div>
+            </section>
+
+            <!-- "Somos Autoridad" Section -->
+            <section id="autoridad" class="py-16 md:py-24 px-6">
+                <div class="mx-auto w-full max-w-7xl grid grid-cols-1 lg:grid-cols-2 gap-12 items-center text-left">
+                    <div class="pr-0 lg:pr-12">
+                        <h2 class="font-poppins text-3xl md:text-4xl font-bold text-white">Líderes en preparación para el ENAM y el Residentado Médico.</h2>
+                        <ul id="feature-list" class="mt-8 space-y-2">
+                            <li data-img="https://i.ibb.co/TMC3bH6n/Llamita-dudosa-pero-estudiando.png" class="feature-item p-4 rounded-lg cursor-pointer flex items-start active"><div class="w-8 h-8 rounded-lg gradient-deep-dive flex items-center justify-center text-white mr-4 flex-shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></div><div><h3 class="font-bold text-lg text-white">Aprende algo nuevo cada día</h3><p class="text-gray-400">Contenido actualizado y relevante para tu preparación para el ENAM.</p></div></li>
+                            <li data-img="https://i.ibb.co/zkg5kVc/Llamita1.png" class="feature-item p-4 rounded-lg cursor-pointer flex items-start"><div class="w-8 h-8 rounded-lg gradient-deep-dive flex items-center justify-center text-white mr-4 flex-shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></div><div><h3 class="font-bold text-lg text-white">Rutas de estudio para el ENAM</h3><p class="text-gray-400">Te guían de estudiante a especialista en un proceso claro.</p></div></li>
+                            <li data-img="https://i.ibb.co/5WH11S21/LLamita-con-espadas.png" class="feature-item p-4 rounded-lg cursor-pointer flex items-start"><div class="w-8 h-8 rounded-lg gradient-deep-dive flex items-center justify-center text-white mr-4 flex-shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div><div><h3 class="font-bold text-lg text-white">Pon a prueba tu progreso</h3><p class="text-gray-400">Simulacros y Banqueos actualizados con preguntas tipo ENAM.</p></div></li>
+                            <li data-img="https://i.ibb.co/20Sbc0BL/Llamita-logro-su-objetivo.png" class="feature-item p-4 rounded-lg cursor-pointer flex items-start"><div class="w-8 h-8 rounded-lg gradient-deep-dive flex items-center justify-center text-white mr-4 flex-shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></div><div><h3 class="font-bold text-lg text-white">Mide tu Rendimiento</h3><p class="text-gray-400">Compara tus resultados con otros estudiantes y escala en el ranking del ENAM.</p></div></li>
+                        </ul>
+                    </div>
+                    <div class="flex items-center justify-center lg:h-full">
+                        <img id="feature-image" src="https://i.ibb.co/TMC3bH6n/Llamita-dudosa-pero-estudiando.png" alt="Mascota Morgui" class="w-full max-w-sm h-auto transition-opacity duration-300">
+                    </div>
+                </div>
+            </section>
+
+            <!-- PROGRAMS SECTION -->
+            <section id="cursos" class="py-16 md:py-24 px-6">
+                <div class="mx-auto w-full max-w-7xl">
+                    <div class="text-center max-w-3xl mx-auto">
+                        <h2 class="font-poppins text-3xl md:text-4xl font-bold text-white">Nuestro Programa de Preparación para el ENAM</h2>
+                        <p class="mt-4 text-lg text-gray-300">El programa intensivo diseñado para que obtengas el mejor puntaje en el ENAM 2025.</p>
+                    </div>
+                    <div class="mt-12 max-w-5xl mx-auto space-y-12">
+                        <!-- ENAM Program -->
+                        <div class="program-card bg-mm-gris-oscuro rounded-2xl p-8 border border-gray-800">
+                            <div class="flex flex-col md:flex-row items-center gap-8">
+                                <div class="flex-shrink-0"><div class="w-24 h-24 rounded-full gradient-deep-dive flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></div></div>
+                                <div class="text-center md:text-left flex-grow">
+                                    <h3 class="font-poppins text-3xl font-bold text-white">ENAM 2025</h3>
+                                    <p class="text-gray-400 mt-2">El programa completo para dominar los temas clave y asegurar un gran puntaje.</p>
+                                </div>
+                                <a href="morganoboard/" class="gradient-tech-flow text-white font-bold py-3 px-8 rounded-lg shadow-md hover:scale-105 transition-transform flex-shrink-0">Inscríbete ahora</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DOCTORS SECTION (CAROUSEL) -->
+            <section id="doctores" class="py-16 md:py-24 px-6">
+                <div class="mx-auto w-full max-w-7xl">
+                    <div class="text-center max-w-3xl mx-auto">
+                        <h2 class="font-poppins text-3xl md:text-4xl font-bold text-white">Aprende de los mejores especialistas</h2>
+                        <p class="mt-4 text-lg text-gray-300">Nuestros instructores son médicos con amplia experiencia clínica y académica, comprometidos con tu éxito.</p>
+                    </div>
+                    <div class="mt-12 relative">
+                        <div class="swiper doctors-swiper">
+                            <div class="swiper-wrapper py-4">
+                                <div class="swiper-slide h-full"><div class="doctor-card bg-mm-gris-oscuro rounded-2xl shadow-lg p-6 text-center border border-gray-800 h-full flex flex-col"><img loading="lazy" src="https://i.ibb.co/tph8LMGx/Dr-Octavio.png" alt="Foto Doctor" class="w-32 h-32 rounded-full mx-auto border-4 border-gray-700 object-cover"><h3 class="font-poppins text-xl font-bold text-white mt-4">Dr. Octavio Bustamante</h3><p class="text-mm-verde-menta font-semibold">Cardiólogo</p><p class="text-gray-400 mt-2 text-sm flex-grow">Cardiólogo egresado del Hospital Regional de Ica. Cuenta con una Maestría en Gestión de los Servicios de Salud y es Biólogo Microbiólogo y Parasitólogo de la Universidad Nacional Pedro Ruiz Gallo. Su formación se complementa con estudios en Educación y Desarrollo Sostenible.</p></div></div>
+                                <div class="swiper-slide h-full"><div class="doctor-card bg-mm-gris-oscuro rounded-2xl shadow-lg p-6 text-center border border-gray-800 h-full flex flex-col"><img loading="lazy" src="https://i.ibb.co/N61HK7Ht/Dra-Gina-Munive.png" alt="Foto Doctora" class="w-32 h-32 rounded-full mx-auto border-4 border-gray-700 object-cover"><h3 class="font-poppins text-xl font-bold text-white mt-4">Dra. Gina Munive</h3><p class="text-mm-verde-menta font-semibold">Cirujana general</p><p class="text-gray-400 mt-2 text-sm flex-grow">Docente exclusiva de la Academia MorganoMedic. Aprobó el examen Revalida 2024 y actualmente es médico residente de Cirugía Plástica en el Hospital Mater Dei en Belo Horizonte, Brasil.</p></div></div>
+                                <div class="swiper-slide h-full"><div class="doctor-card bg-mm-gris-oscuro rounded-2xl shadow-lg p-6 text-center border border-gray-800 h-full flex flex-col"><img loading="lazy" src="https://i.ibb.co/GvtCJR2c/Dra-Mayra.png" alt="Foto Doctora" class="w-32 h-32 rounded-full mx-auto border-4 border-gray-700 object-cover"><h3 class="font-poppins text-xl font-bold text-white mt-4">Dra. Mayra Cullanco</h3><p class="text-mm-verde-menta font-semibold">Administración y Gestión en Salud</p><p class="text-gray-400 mt-2 text-sm flex-grow">Profesional de alto rendimiento académico, obtuvo el primer puesto en el proceso de admisión a la especialidad. Su trayectoria incluye un desempeño destacado en el Examen Nacional de Medicina (ENAM) y su posicionamiento en el Top 100 del orden de mérito nacional para el SERUMS 2023.</p></div></div>
+                                <div class="swiper-slide h-full"><div class="doctor-card bg-mm-gris-oscuro rounded-2xl shadow-lg p-6 text-center border border-gray-800 h-full flex flex-col"><img loading="lazy" src="https://i.ibb.co/7JvMC6t2/Dra-Franci.png" alt="Foto Doctora" class="w-32 h-32 rounded-full mx-auto border-4 border-gray-700 object-cover"><h3 class="font-poppins text-xl font-bold text-white mt-4">Dra. Franci Calvo</h3><p class="text-mm-verde-menta font-semibold">Medico Internista</p><p class="text-gray-400 mt-2 text-sm flex-grow">Médico residente de Medicina Interna en el Hospital Regional de Ica. Su carrera incluye una residencia en medicina cardiovascular (ASCARDIO) y una amplia experiencia en emergencias en instituciones como la Clínica CEMELL y Oshiro Salud SAC.</p></div></div>
+                                <div class="swiper-slide h-full"><div class="doctor-card bg-mm-gris-oscuro rounded-2xl shadow-lg p-6 text-center border border-gray-800 h-full flex flex-col"><img loading="lazy" src="https://i.ibb.co/Rkzvnczc/Dr-Valody-1.png" alt="Foto Doctor" class="w-32 h-32 rounded-full mx-auto border-4 border-gray-700 object-cover"><h3 class="font-poppins text-xl font-bold text-white mt-4">Dr. Valody </h3><p class="text-mm-verde-menta font-semibold">Pediatra</p><p class="text-gray-400 mt-2 text-sm flex-grow">Especialista en Pediatría formado en el prestigioso Instituto Nacional de Salud del Niño - San Borja, centro de referencia nacional en la atención pediátrica de alta complejidad.</p></div></div>
+								<div class="swiper-slide h-full"><div class="doctor-card bg-mm-gris-oscuro rounded-2xl shadow-lg p-6 text-center border border-gray-800 h-full flex flex-col"><img loading="lazy" src="https://i.ibb.co/xKcXkJK3/Dr-Miguel.png" alt="Foto Doctor" class="w-32 h-32 rounded-full mx-auto border-4 border-gray-700 object-cover"><h3 class="font-poppins text-xl font-bold text-white mt-4">Dr. Miguel Arce</h3><p class="text-mm-verde-menta font-semibold">Especialidad en Administración y Gestión de Salud - UNMSM</p><p class="text-gray-400 mt-2 text-sm flex-grow">Doctor en Salud Pública y Salud Global, y Docente RENACYT. Magíster en Gerencia de Servicios de Salud con experiencia como gestor en EsSalud Central y docente en USJB y UCSUR.</p></div></div>	
+								<div class="swiper-slide h-full"><div class="doctor-card bg-mm-gris-oscuro rounded-2xl shadow-lg p-6 text-center border border-gray-800 h-full flex flex-col"><img loading="lazy" src="https://i.ibb.co/CKy7NLc1/Dr-Luigi.png" alt="Foto Doctor" class="w-32 h-32 rounded-full mx-auto border-4 border-gray-700 object-cover"><h3 class="font-poppins text-xl font-bold text-white mt-4">Dr. Luigi Hernandez</h3><p class="text-mm-verde-menta font-semibold">Medico General</p><p class="text-gray-400 mt-2 text-sm flex-grow">Médico del Servicio de Emergencia del Hospital Regional de Ica. Magíster en Gerencia de Servicios de Salud y especializado en Innovación Tecnológica en Salud por la UPCH.</p></div></div>
+                            </div>
+                        </div>
+                        <div class="swiper-button-next"></div>
+                        <div class="swiper-button-prev"></div>
+                    </div>
+                </div>
+            </section>
+        </div> <!-- End of background wrapper -->
+
+        <!-- TESTIMONIALS SECTION -->
+        <section id="resenas" class="py-16 md:py-24 px-6">
+            <div class="mx-auto w-full max-w-7xl">
+                <div class="text-center max-w-3xl mx-auto">
+                    <h2 class="font-poppins text-3xl md:text-4xl font-bold text-white">Lo que dicen nuestros estudiantes</h2>
+                    <p class="mt-4 text-lg text-gray-300">El éxito de nuestros alumnos es nuestra mejor carta de presentación.</p>
+                </div>
+                <div class="mt-12 relative">
+                    <div class="swiper testimonials-swiper">
+                        <div class="swiper-wrapper py-4">
+                            <div class="swiper-slide h-full"><div class="testimonials-card bg-mm-gris-oscuro rounded-2xl p-8 border border-gray-800 h-full flex flex-col"><p class="text-gray-300 flex-grow">"MorganoMedic cambió mi forma de estudiar. Los simulacros son idénticos al examen real. ¡Lo recomiendo al 100%!"</p><div class="flex items-center mt-6 pt-6 border-t border-gray-700"><img loading="lazy" src="https://i.ibb.co/k2c8Rz40/alumno1.png" alt="Foto de estudiante" class="w-12 h-12 rounded-full mr-4"><div class="text-left"><p class="font-bold text-white">Fiorella Espinoza</p><p class="text-sm text-gray-500">Enfermería</p></div></div></div></div>
+                            <div class="swiper-slide h-full"><div class="testimonials-card bg-mm-gris-oscuro rounded-2xl p-8 border border-gray-800 h-full flex flex-col"><p class="text-gray-300 flex-grow">"Gracias por todos los doctores. Gracias a la academia pude fortalecer mis conocimientos y el acompañamiento fue increíble. Muchas gracias :)"</p><div class="flex items-center mt-6 pt-6 border-t border-gray-700"><img loading="lazy" src="https://i.ibb.co/DDQK6W7m/alumno2.png" alt="Foto de estudiante" class="w-12 h-12 rounded-full mr-4"><div class="text-left"><p class="font-bold text-white">Edith Zea Pfoccori</p><p class="text-sm text-gray-500">Medicina</p></div></div></div></div>
+                            <div class="swiper-slide h-full"><div class="testimonials-card bg-mm-gris-oscuro rounded-2xl p-8 border border-gray-800 h-full flex flex-col"><p class="text-gray-300 flex-grow">"Gratificante <3"</p><div class="flex items-center mt-6 pt-6 border-t border-gray-700"><img loading="lazy" src="https://i.ibb.co/dsgQpBVR/alumno3.png" alt="Foto de estudiante" class="w-12 h-12 rounded-full mr-4"><div class="text-left"><p class="font-bold text-white">Isabel Moscoso</p><p class="text-sm text-gray-500">Medicina</p></div></div></div></div>
+                            <div class="swiper-slide h-full"><div class="testimonials-card bg-mm-gris-oscuro rounded-2xl p-8 border border-gray-800 h-full flex flex-col"><p class="text-gray-300 flex-grow">"El material de estudio 10/10"</p><div class="flex items-center mt-6 pt-6 border-t border-gray-700"><img loading="lazy" src=""https://i.ibb.co/0pc9Q427/alumno4.png" alt="Foto de estudiante" class="w-12 h-12 rounded-full mr-4"><div class="text-left"><p class="font-bold text-white">Leonardo Villegas</p><p class="text-sm text-gray-500">Estudiante, Plan Free</p></div></div></div></div>
+                        </div>
+                    </div>
+                    <div class="swiper-button-next"></div>
+                    <div class="swiper-button-prev"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRICING PLANS SECTION -->
+        <section id="precios" class="bg-black/20 py-16 md:py-24 px-6">
+            <div class="mx-auto w-full max-w-7xl">
+                <div class="text-center max-w-3xl mx-auto">
+                    <h2 class="font-poppins text-3xl md:text-4xl font-bold text-white">Elige el plan perfecto para tu éxito en el ENAM</h2>
+                    <p class="mt-4 text-lg text-gray-300">Invierte en la preparación que te convertirá en el profesional que quieres ser.</p>
+                </div>
+                <div class="mt-12">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center max-w-sm mx-auto lg:max-w-none">
+                        <div class="bg-mm-gris-oscuro rounded-2xl shadow-lg p-8 border border-gray-800 h-full flex flex-col">
+                            <h3 class="font-poppins text-2xl font-bold text-white">Básico</h3><p class="text-gray-400 mt-2 flex-grow">Para empezar con bases sólidas.</p><p class="font-poppins text-4xl font-bold my-6 text-white">S/29<span class="text-lg font-medium text-gray-500">/mes</span></p>
+                            <ul class="space-y-4 mb-8 text-gray-300">
+								<li class="flex items-start"><svg class="w-6 h-6 text-mm-verde-menta mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span>Acceso a <b>todas areas de estudio</b></span></li>
+								<li class="flex items-start"><svg class="w-6 h-6 text-mm-verde-menta mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span>Todos los Simulacros y banqueos</span></li>
+								<li class="flex items-start"><svg class="w-6 h-6 text-mm-verde-menta mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span>Seguimiento de progreso</span></li>
+                            </ul>
+                            <a href="morganoboard/" class="w-full mt-auto text-center font-bold text-mm-verde-menta bg-transparent border-2 border-mm-verde-menta py-3 px-4 rounded-lg transition-all duration-300 hover:bg-mm-verde-menta hover:text-mm-gris-oscuro">Empezar Ahora</a>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-2xl p-8 text-mm-gris-oscuro transform lg:scale-105 relative">
+                            <div class="absolute -top-4 left-1/2 -translate-x-1/2"><span class="gradient-tech-flow text-white font-bold py-1 px-4 rounded-full text-sm">MÁS POPULAR</span></div>
+                            <h3 class="font-poppins text-3xl font-bold">Pro</h3><p class="text-gray-500 mt-2 flex-grow">La preparación más completa para el ENAM.</p><p class="font-poppins text-5xl font-bold my-6">S/59<span class="text-xl font-medium text-gray-400">/mes</span></p>
+                            <ul class="space-y-4 mb-8 text-gray-600">
+                                <li class="flex items-start"><svg class="w-6 h-6 text-mm-verde-principal mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span><b>Todo lo que incluye el plan básico y además: </b></span></li>
+								<li class="flex items-start font-bold text-mm-verde-menta"><svg class="w-6 h-6 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span>Guía de resolución de Simulacros y banqueos</span></li>
+								<li class="flex items-start"><svg class="w-6 h-6 text-mm-verde-principal mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span>Acceso a comunidad de estudiantes</span></li>
+                            </ul>
+                            <a href="morganoboard/" class="w-full mt-auto text-center font-bold text-white py-3 px-4 rounded-lg gradient-tech-flow transition-transform duration-200 hover:scale-105 shadow-lg">Elegir Plan Pro</a>
+                        </div>
+                        <div class="bg-mm-gris-oscuro rounded-2xl shadow-lg p-8 border border-gray-800 h-full flex flex-col">
+                            <h3 class="font-poppins text-2xl font-bold text-white">Tutor</h3><p class="text-gray-400 mt-2 flex-grow">Acompañamiento personalizado.</p><p class="font-poppins text-4xl font-bold my-6 text-white">S/199<span class="text-lg font-medium text-gray-500">/mes</span></p>
+                            <ul class="space-y-4 mb-8 text-gray-300">
+                                <li class="flex items-start font-bold text-mm-verde-menta"><svg class="w-6 h-6 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span>Todo lo del Plan Pro, y además:</span></li>
+                                <li class="flex items-start"><svg class="w-6 h-6 text-mm-verde-menta mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span><b>2 sesiones de tutoría</b> 1-a-1 al mes</span></li>
+                                <li class="flex items-start"><svg class="w-6 h-6 text-mm-verde-menta mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span>Plan de estudio personalizado</span></li>
+                            </ul>
+                            <a href="#precios" class="w-full mt-auto text-center font-bold text-mm-verde-menta bg-transparent border-2 border-mm-verde-menta py-3 px-4 rounded-lg transition-all duration-300 hover:bg-mm-verde-menta hover:text-mm-gris-oscuro">Contactar</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-transparent text-white border-t border-gray-800 mt-16">
+        <div class="mx-auto w-full max-w-7xl px-6 py-16">
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-8">
+                <div class="col-span-2 md:col-span-1">
+                    <a href="index.html"><img src="https://i.ibb.co/9k43qpSZ/Logo-Blanco.png" alt="Logo MorganoMedic" class="h-8 w-auto mb-4"></a>
+                    <p class="text-gray-400 text-sm">La preparación inteligente para los médicos del futuro.</p>
+                    <div class="flex gap-4 mt-6">
+                        <a href="#" class="text-gray-400 hover:text-mm-verde-menta"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg></a>
+                        <a href="#" class="text-gray-400 hover:text-mm-verde-menta"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg></a>
+                        <a href="#" class="text-gray-400 hover:text-mm-verde-menta"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg></a>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="font-poppins font-bold text-white">Producto</h3>
+                    <ul class="mt-4 space-y-3">
+                        <li><a href="#cursos" class="text-gray-400 hover:text-mm-verde-menta">Cursos</a></li>
+                        <li><a href="#precios" class="text-gray-400 hover:text-mm-verde-menta">Planes</a></li>
+                        <li><a href="#autoridad" class="text-gray-400 hover:text-mm-verde-menta">Características</a></li>
+                        <li><a href="#resenas" class="text-gray-400 hover:text-mm-verde-menta">Comunidad</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-poppins font-bold text-white">Blog</h3>
+                    <ul class="mt-4 space-y-3">
+                        <li><a href="#" class="text-gray-400 hover:text-mm-verde-menta">Eventos</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-mm-verde-menta">Foro</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-poppins font-bold text-white">Compañía</h3>
+                    <ul class="mt-4 space-y-3">
+                        <li><a href="#" class="text-gray-400 hover:text-mm-verde-menta">Sobre nosotros</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-mm-verde-menta">Contacto</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-poppins font-bold text-white">Legal</h3>
+                    <ul class="mt-4 space-y-3">
+                        <li><a href="#" class="text-gray-400 hover:text-mm-verde-menta">Términos</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-mm-verde-menta">Privacidad</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-12 pt-8 border-t border-gray-800 text-center text-gray-500 text-sm">
+                <p>&copy; 2025 MorganoMedic. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating WhatsApp Button -->
+    <a href="https://wa.me/51978308053?text=Hola%20MorganoMedic%2C%20vengo%20de%20la%20web%20y%20tengo%20una%20consulta" target="_blank" class="fixed bottom-6 right-6 bg-[#25D366] text-white w-16 h-16 rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform z-40">
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+    </a>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            function startCountdown() {
+                const countdownEl = document.getElementById('countdown');
+                if (!countdownEl) return;
+
+                const countdownDate = new Date();
+                countdownDate.setDate(countdownDate.getDate() + 3);
+                countdownDate.setHours(23, 59, 59, 999);
+                
+                const interval = setInterval(() => {
+                    const now = new Date().getTime();
+                    const distance = countdownDate - now;
+                    
+                    if (distance < 0) {
+                        clearInterval(interval);
+                        document.getElementById('discount-banner').style.display = 'none';
+                        return;
+                    }
+                    
+                    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                    
+                    document.getElementById('days').innerText = String(days).padStart(2, '0');
+                    document.getElementById('hours').innerText = String(hours).padStart(2, '0');
+                    document.getElementById('minutes').innerText = String(minutes).padStart(2, '0');
+                    document.getElementById('seconds').innerText = String(seconds).padStart(2, '0');
+                }, 1000);
+            }
+
+            function initFeatureInteraction() {
+                const featureItems = document.querySelectorAll('.feature-item');
+                const featureImage = document.getElementById('feature-image');
+                if (!featureItems.length || !featureImage) return;
+
+                featureItems.forEach(item => {
+                    item.addEventListener('mouseover', function() {
+                        featureItems.forEach(i => i.classList.remove('active'));
+                        this.classList.add('active');
+                        
+                        const newImgSrc = this.getAttribute('data-img');
+                        if (featureImage.src !== newImgSrc) {
+                            featureImage.style.opacity = '0';
+                            setTimeout(() => {
+                                featureImage.src = newImgSrc;
+                                featureImage.style.opacity = '1';
+                            }, 200);
+                        }
+                    });
+                });
+            }
+
+            function initSwipers() {
+                if (typeof Swiper === 'undefined') return;
+
+                new Swiper('.doctors-swiper', {
+                    loop: true,
+                    slidesPerView: 1,
+                    spaceBetween: 20,
+                    autoplay: { delay: 5000, disableOnInteraction: true },
+                    navigation: { nextEl: '#doctores .swiper-button-next', prevEl: '#doctores .swiper-button-prev' },
+                    breakpoints: { 640: { slidesPerView: 2 }, 768: { slidesPerView: 3 }, 1024: { slidesPerView: 4, spaceBetween: 30 } },
+                });
+
+                new Swiper('.testimonials-swiper', {
+                    loop: true,
+                    slidesPerView: 1,
+                    spaceBetween: 30,
+                    autoplay: { delay: 5000, disableOnInteraction: true },
+                    navigation: { nextEl: '#resenas .swiper-button-next', prevEl: '#resenas .swiper-button-prev' },
+                    breakpoints: { 640: { slidesPerView: 1 }, 768: { slidesPerView: 2 }, 1024: { slidesPerView: 3 } },
+                });
+            }
+
+            startCountdown();
+            initFeatureInteraction();
+            initSwipers();
+        });
+    </script>
+</body>
+</html>

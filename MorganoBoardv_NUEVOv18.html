@@ -1,0 +1,2794 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plataforma MorganoMedic v16</title>
+
+    <!-- Carga optimizada de fuentes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap">
+    </noscript>
+
+    <!-- Scripts externos optimizados -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
+    <script src="https://unpkg.com/feather-icons" defer></script>
+
+    
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    
+    
+    <!-- Estilos Unificados -->
+    <style id="main-styles">
+        :root {
+            --verde-principal: #20807C;
+            --menta-tech: #48E5C2;
+            --texto-principal: #1D2734;
+            --texto-secundario: #6c757d;
+            --fondo-principal: #F4F7F5;
+            --superficie-color: #FFFFFF;
+            --borde-color: #EAEBEB;
+            --blanco: #FFFFFF;
+            --error: #FF6B6B;
+            --success: #28a745;
+            --acento-ambar: #FFAA00;
+            --acento-violeta: #9333EA;
+            --gradiente-tech-flow: linear-gradient(90deg, #48E5C2 0%, #00B4D8 100%);
+            --gradiente-deep-dive: linear-gradient(90deg, #20807C 0%, #48E5C2 100%);
+            --font-titulos: 'Poppins', sans-serif;
+            --font-cuerpo: 'Inter', sans-serif;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        
+        body { 
+            font-family: var(--font-cuerpo); 
+            color: var(--texto-principal); 
+            background-color: var(--fondo-principal); 
+            margin: 0; 
+            -webkit-font-smoothing: antialiased; 
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .morganoboard-hidden { display: none !important; }
+
+        /* AUTH STYLES */
+        .morganoboard-auth-wrapper { display: grid; place-items: center; min-height: 100vh; padding: 1.5rem; }
+        .morganoboard-card { background-color: var(--blanco); border-radius: 12px; box-shadow: 0 8px 24px rgba(29, 39, 52, 0.08); width: 100%; max-width: 800px; overflow: hidden; display: flex; flex-wrap: wrap; }
+        .morganoboard-welcome-panel { background: var(--gradiente-tech-flow); color: var(--blanco); flex: 1; min-width: 280px; padding: 3rem 2rem; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .morganoboard-welcome-panel img.mascot { max-width: 150px; margin-bottom: 1.5rem; }
+        .morganoboard-welcome-panel h2 { font-family: var(--font-titulos); font-size: 1.8rem; margin: 0 0 0.5rem 0; color: var(--blanco); }
+        .morganoboard-welcome-panel p { font-size: 1rem; opacity: 0.9; line-height: 1.6; }
+        .morganoboard-form-panel { flex: 1.5; min-width: 320px; padding: 2rem 3rem; display: grid; place-items: center; }
+        .morganoboard-form-panel .form-header { text-align: center; margin-bottom: 2rem; }
+        .morganoboard-form-panel .form-header img { width: 180px; margin-bottom: 1rem; }
+        #google-signin-btn-container { min-height: 40px; display: flex; justify-content: center; }
+        .morganoboard-message { margin-top: 1rem; font-size: 0.9rem; min-height: 20px; font-weight: 500; text-align: center; }
+        .morganoboard-message.error { color: var(--error); }
+        .progress-bar-container { width: 100%; background-color: var(--fondo-principal); border-radius: 5px; margin-bottom: 1.5rem; overflow: hidden; }
+        .progress-bar { width: 50%; height: 10px; background: var(--gradiente-tech-flow); border-radius: 5px; transition: width 0.4s ease-in-out; }
+        .form-step { display: none; }
+        .form-step.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .form-navigation-buttons { display: flex; justify-content: space-between; margin-top: 1.5rem; gap: 1rem; }
+        .morganoboard-form-group { margin-bottom: 1.25rem; text-align: left; }
+        .morganoboard-form-group label { display: block; margin-bottom: 6px; font-weight: 500; font-size: 0.9rem; }
+        #morganoboard-auth-section input, #morganoboard-auth-section select { width: 100%; padding: 12px 15px; border: 1px solid var(--borde-color); border-radius: 8px; box-sizing: border-box; font-family: var(--font-cuerpo); font-size: 1rem; }
+        #morganoboard-auth-section select { -webkit-appearance: none; -moz-appearance: none; appearance: none; background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2320807C%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22/%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 15px top 50%; background-size: .65em auto; }
+
+        /* MAIN LAYOUT */
+        .page-wrapper { min-height: 100vh; padding-left: 250px; transition: padding-left 0.3s ease; }
+        .sidebar { width: 250px; background-color: var(--superficie-color); border-right: 1px solid var(--borde-color); display: flex; flex-direction: column; align-items: flex-start; padding: 2rem 1.5rem; gap: 3rem; position: fixed; height: 100%; z-index: 100; left: 0; top: 0; transition: width 0.3s ease; }
+        .sidebar-logo { width: 180px; height: auto; margin-bottom: 2rem; }
+        .sidebar-nav { width: 100%; display: flex; flex-direction: column; gap: 0.5rem; }
+        .sidebar-btn { color: var(--texto-secundario); transition: all 0.2s ease; width: 100%; display: flex; align-items: center; justify-content: flex-start; gap: 1rem; padding: 0.8rem 1rem; border-radius: 8px; position: relative; text-decoration: none; font-weight: 500; font-size: 0.95rem; background: none; border: none; cursor: pointer; text-align: left; }
+        .sidebar-btn:hover { color: var(--verde-principal); background-color: var(--fondo-principal); }
+        .sidebar-btn.active { color: var(--verde-principal); background-color: #e8f2f2; font-weight: 600; }
+        .sidebar-btn.active::before { content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 4px; height: 24px; background-color: var(--verde-principal); border-radius: 0 4px 4px 0; }
+        .main-content { padding: 2.5rem 3rem; }
+
+        /* HEADER */
+        .board-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--borde-color); flex-wrap: wrap; gap: 1rem; }
+        .header-title-container { display: flex; align-items: center; gap: 1rem; }
+        #view-title { font-family: var(--font-titulos); font-size: 2.25rem; margin: 0; }
+        .morgui-mascot { height: 60px; }
+        .user-profile { display: flex; align-items: center; gap: 1rem; }
+        .user-profile .user-name { font-weight: 600; font-size: 0.95rem; }
+        .user-profile .user-initial { width: 40px; height: 40px; border-radius: 50%; background: var(--gradiente-deep-dive); color: var(--blanco); display: flex; justify-content: center; align-items: center; font-weight: 700; font-family: var(--font-titulos); font-size: 1.1rem; }
+        .user-profile .logout-icon { cursor: pointer; color: var(--texto-secundario); transition: color 0.2s ease; }
+        .user-profile .logout-icon:hover { color: var(--error); }
+        
+        /* BUTTONS */
+        .morganoboard-btn { padding: 14px; background: var(--gradiente-tech-flow); color: var(--blanco); border: none; border-radius: 8px; font-family: var(--font-cuerpo); font-size: 1rem; font-weight: 500; cursor: pointer; transition: transform 0.2s, box-shadow 0.3s; text-decoration: none; text-align: center; display: inline-flex; justify-content: center; align-items: center; gap: 0.5rem; }
+        .morganoboard-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .morganoboard-btn:disabled { background: var(--borde-color); color: var(--texto-secundario); cursor: not-allowed; transform: none; box-shadow: none; }
+        .morganoboard-btn.btn-full-width { width: 100%; }
+        .morganoboard-btn.btn-secondary { background: var(--fondo-principal); color: var(--texto-principal); border: 1px solid var(--borde-color); }
+
+        /* CARDS */
+        .area-card { background-color: var(--superficie-color); border: 1px solid var(--borde-color); border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 1.5rem; }
+        .area-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(29,39,52,0.08); border-color: var(--verde-principal); }
+        .area-card-icon { width: 44px; height: 44px; border-radius: 12px; background-color: var(--fondo-principal); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--verde-principal); }
+        .area-card-info { flex-grow: 1; }
+        .area-card-info h3 { font-family: var(--font-titulos); font-size: 1.2rem; margin: 0 0 0.25rem 0; }
+        .area-card-info p { margin: 0; font-size: 0.9rem; color: var(--texto-secundario); }
+        .category-card-content { display: flex; flex-direction: row; align-items: center; gap: 1.5rem; flex-grow: 1; width: 1%; }
+        .progress-text { font-size: 0.85rem; font-weight: 600; color: var(--verde-principal); }
+        .back-button { background: none; border: none; color: var(--verde-principal); font-weight: 600; cursor: pointer; margin-bottom: 1.5rem; font-size: 1rem; padding: 0; display: flex; align-items: center; gap: 0.5rem; }
+        
+        /* TIMELINE */
+        .timeline-item { display: flex; gap: 1.5rem; position: relative; padding-left: 2.5rem; margin-bottom: 1.5rem; }
+        .timeline-connector { position: absolute; left: 18px; top: 40px; bottom: -24px; width: 2px; background-color: var(--borde-color); }
+        .timeline-item:last-child .timeline-connector { display: none; }
+        .timeline-icon { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: absolute; left: 0; top: 0; z-index: 1; box-sizing: border-box; }
+        .timeline-icon svg { width: 20px; height: 20px; }
+        .timeline-content { width: 100%; padding: 1.5rem; background-color: var(--superficie-color); border: 1px solid var(--borde-color); border-radius: 12px; transition: all 0.3s ease; }
+        .timeline-content__title { margin: 0; font-family: var(--font-titulos); font-size: 1.15rem; }
+        .timeline-content__description { margin: 0 0 1.25rem 0; font-size: 0.9rem; color: var(--texto-secundario); line-height: 1.6; }
+        .timeline-btn { width: 100%; padding: 12px; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; transition: all 0.3s ease; font-size: 0.95rem; }
+        .timeline-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .timeline-btn--primary { background: var(--gradiente-tech-flow); color: var(--blanco); }
+        .timeline-btn--secondary { background: var(--fondo-principal); color: var(--texto-principal); border: 1px solid var(--borde-color); }
+        .timeline-btn--upgrade, .timeline-btn--premium { background-color: var(--acento-violeta); color: var(--blanco); }
+        .timeline-btn--disabled { background: var(--borde-color); color: var(--texto-secundario); cursor: not-allowed; }
+        .timeline-item--unlocked .timeline-icon { background-color: var(--verde-principal); color: var(--blanco); border: 4px solid var(--menta-tech); box-shadow: 0 0 12px rgba(72,229,194,0.7); }
+        .timeline-item--unlocked .timeline-content { border-color: var(--verde-principal); box-shadow: 0 4px 20px rgba(32,128,124,0.1); }
+        .timeline-item--unlocked + .timeline-item .timeline-connector { background: linear-gradient(to bottom, var(--verde-principal), var(--borde-color)); }
+        .timeline-item--completed .timeline-icon { background-color: var(--verde-principal); color: var(--blanco); }
+        .timeline-item--completed .timeline-connector { background-color: var(--verde-principal); }
+        .timeline-item--locked .timeline-icon { background-color: var(--texto-secundario); color: var(--blanco); border: 4px solid var(--borde-color); }
+        .timeline-item--locked .timeline-content { background-color: #FAFAFA; border-color: var(--borde-color); }
+        .timeline-item--locked .timeline-content__title { color: var(--texto-secundario); }
+        
+        /* SIMULACROS */
+        .simulacro-list-item { display:flex; flex-wrap:wrap; align-items:center; gap:1.5rem; background-color:var(--superficie-color); padding:1.5rem; border-radius:12px; border:1px solid var(--borde-color); margin-bottom:1rem; transition: all .2s ease; }
+        .simulacro-list-item:hover { border-color: var(--menta-tech); }
+        .simulacro-list-item__icon { width:48px; height:48px; flex-shrink:0; border-radius:50%; background-color:var(--fondo-principal); display:flex; align-items:center; justify-content:center; color:var(--verde-principal); }
+        .simulacro-list-item__info { flex-grow:1; min-width: 200px; }
+        .simulacro-list-item__title { font-family:var(--font-titulos); margin:0 0 .25rem 0; font-size:1.1rem; }
+        .simulacro-list-item__meta { display:flex; align-items:center; gap:1rem; font-size:.9rem; color:var(--texto-secundario); }
+        .simulacro-list-item__result { font-size:.9rem; font-weight:600; color:var(--verde-principal); margin-top:.5rem; }
+        .simulacro-list-item .action-btn { padding:10px 24px; font-size:.9rem; flex-shrink:0; margin-left:auto; }
+        .simulacro-list-item--locked { opacity: 0.8; background-color: #fafafa; }
+        .simulacro-list-item--locked .simulacro-list-item__icon { color: var(--texto-secundario); background-color: #f0f0f0; }
+
+        /* DASHBOARD WIDGETS */
+        #view-container h1 { font-family: var(--font-titulos); font-size: 2rem; margin-bottom: 1.5rem; }
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+        .dashboard-widget { background-color: var(--superficie-color); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--borde-color); }
+        .widget-title { font-family: var(--font-titulos); font-size: 1.2rem; margin: 0 0 1.5rem 0;}
+        .class-list { display: flex; flex-direction: column; gap: 1rem; }
+        .class-item { display: flex; align-items: center; gap: 1rem; padding: 1rem; border-radius: 8px; background-color: var(--fondo-principal); border: 1px solid var(--borde-color); cursor: pointer; transition: all 0.2s ease; }
+        .class-item:hover { transform: translateY(-3px); box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-color: var(--verde-principal); }
+        .class-icon { width: 36px; height: 36px; border-radius: 8px; background-color: var(--superficie-color); display: flex; align-items: center; justify-content: center; color: var(--verde-principal); flex-shrink: 0; }
+        .class-info h4 { font-size: 1rem; margin: 0 0 0.2rem 0; }
+        .class-info p { font-size: 0.85rem; margin: 0; color: var(--texto-secundario); }
+        .progress-circle-container { display: flex; justify-content: center; align-items: center; flex-direction: column; gap: 1rem;}
+        .progress-circle { position: relative; width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--verde-principal) 0%, var(--borde-color) 0); }
+        .progress-circle::before { content: ""; position: absolute; height: 100px; width: 100px; background: var(--superficie-color); border-radius: 50%; }
+        .progress-value { position: relative; font-family: var(--font-titulos); font-size: 2rem; }
+        .streak-container { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.5rem; }
+        .streak-icon { width: 60px; height: 60px; border-radius: 50%; background-color: #FFF2E5; display: flex; justify-content: center; align-items: center; }
+        .streak-info .days { font-family: var(--font-titulos); font-size: 2.5rem; }
+        .streak-info .label { font-size: 0.9rem; color: var(--texto-secundario); }
+        .badges-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 10px; }
+        .badge-item { width: 50px; height: 50px; background-color: var(--fondo-principal); border-radius: 50%; padding: 5px; box-sizing: border-box; border: 2px solid var(--borde-color); }
+        
+        /* ============================================= */
+        /* == ESTILOS PARA EL WIDGET DE PLAN DE USUARIO == */
+        /* ============================================= */
+        .plan-widget-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 1rem;
+            height: 100%; /* Ayuda a centrar verticalmente */
+        }
+        
+        .plan-badge {
+            font-family: var(--font-titulos);
+            font-size: 1.75rem; /* Tamaño prominente */
+            font-weight: 700;
+            padding: 0.5rem 1.5rem;
+            border-radius: 12px;
+            color: var(--blanco);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Colores de los Planes */
+        .plan-badge.plan-free {
+            background-color: var(--texto-secundario); /* Gris */
+            font-size: 1.5rem;
+            box-shadow: none;
+        }
+        .plan-badge.plan-basico {
+            background: var(--acento-violeta); /* Violeta (usado para "mejorar plan") */
+        }
+        .plan-badge.plan-pro {
+            background-color: var(--texto-secundario);
+            background: var(--gradiente-deep-dive); /* Verde Morgano */
+            font-size: 2rem; /* Más grande para destacar */
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(147, 51, 234, 0.4); /* Sombra violeta */
+            color: #FFFFFF !important;
+        }
+        .plan-badge.plan-tutor {
+            background: var(--acento-ambar); /* Amarillo/Dorado */
+            box-shadow: 0 8px 25px rgba(255, 170, 0, 0.4);
+        }
+        
+        
+        /* RANKING */
+        .user-stats-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:1.5rem; margin-bottom:2.5rem }
+        .stat-card{ background-color:var(--superficie-color); padding:1.5rem; border-radius:12px; border:1px solid var(--borde-color) }
+        .stat-card__title{ font-size:.9rem; font-weight:600; color:var(--texto-secundario); margin:0 0 .5rem 0 }
+        .stat-card__value{ font-family:var(--font-titulos); font-size:2.5rem; font-weight:700; color:var(--texto-principal) }
+        .stat-card--chart{ display:flex; align-items:center; gap:2rem }
+        .chart-container{ max-width:200px; max-height:200px; aspect-ratio:1/1 }
+        .chart-legend{ flex-grow:1 }
+        .ranking-table-container{ background-color:var(--superficie-color); border-radius:12px; padding:1rem; border:1px solid var(--borde-color); overflow-x:auto }
+        .ranking-table{ width:100%; border-collapse:collapse }
+        .ranking-table th,.ranking-table td{ padding:1rem; text-align:left; border-bottom:1px solid var(--borde-color) }
+        .ranking-table th{ font-size:.8rem; text-transform:uppercase; color:var(--texto-secundario) }
+        .ranking-table tr:last-child td{ border-bottom:none }
+        .ranking-table td{ font-weight:500 }
+        .rank-cell{ font-family:var(--font-titulos); font-size:1.2rem; font-weight:700; width:60px }
+        .user-cell{ display:flex; align-items:center; gap:1rem; }
+        .user-initial-cell{ width:36px; height:36px; border-radius:50%; color:var(--blanco); display:flex; justify-content:center; align-items:center; font-weight:700; font-family:var(--font-titulos); font-size:1rem; flex-shrink:0 }
+        .points-cell{ font-weight:700; font-family:var(--font-titulos); color:var(--verde-principal) }
+        .current-user-row{ background-color:#E9FBFB; box-shadow:inset 4px 0 0 var(--verde-principal) }
+
+        /* MODAL */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(29, 39, 52, 0.7); display: flex; justify-content: center; align-items: center; z-index: 1000; opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease; padding: 1rem; }
+        .modal-overlay:not(.morganoboard-hidden) { opacity: 1; visibility: visible; }
+        /* Corrección para que el modal sea una caja centrada */
+        .modal-content {
+            background-color: var(--superficie-color);
+            padding: 2.5rem;
+            border-radius: 16px; /* Bordes un poco más redondeados */
+
+            width: 90%;          /* Ocupa el 90% en celulares... */
+            max-width: 450px;    /* ...pero NUNCA pases de 450px en escritorio */
+
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3); /* Sombra más elegante para dar profundidad */
+            position: relative;
+            text-align: center;
+            margin: auto;        /* Asegura el centrado en todos los navegadores */
+            transform: scale(1); /* Mantiene la animación original */
+        }
+        .modal-overlay:not(.morganoboard-hidden) .modal-content { transform: scale(1); }
+        .modal-close-btn { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 2rem; color: var(--texto-secundario); cursor: pointer; line-height: 1; }
+        #modal-body h3 { font-family: var(--font-titulos); font-size: 1.5rem; color: var(--verde-principal); margin-top: 0; margin-bottom: 1.5rem; }
+        #modal-body h4 { font-family: var(--font-titulos); font-size: 1.2rem; margin: 1rem 0 0.5rem 0; }
+        #modal-body p { line-height: 1.6; margin-bottom: 0; color: var(--texto-secundario); }
+        
+        /* SKELETONS */
+        @keyframes skeleton-loading { 0% { background-color: #e0e0e0; } 50% { background-color: #f0f0f0; } 100% { background-color: #e0e0e0; } }
+        .skeleton { animation: skeleton-loading 1.5s infinite ease-in-out; background-color: #e0e0e0; border-radius: 8px; }
+        .skeleton-card { display: flex; gap: 1rem; padding: 1.5rem; margin-bottom: 1rem; border: 1px solid var(--borde-color); border-radius: 12px; }
+        .skeleton-icon { width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; }
+        .skeleton-text-group { flex-grow: 1; }
+        .skeleton-text { height: 20px; margin-bottom: 10px; }
+        .skeleton-text.short { width: 60%; height: 16px; margin-bottom: 0; }
+        .skeleton.skeleton-title { width: 60%; height: 28px; margin-bottom: 2rem; }
+        .skeleton-line { height: 40px; margin-bottom: 1.5rem; }
+        .skeleton-circle { width: 120px; height: 120px; border-radius: 50%; margin: 0 auto; }
+
+        .view-header{display:flex;align-items:center;gap:1rem;margin-bottom:2rem}
+        .view-header h1{font-family:var(--font-titulos);font-size:2.25rem;margin:0;color:var(--texto-principal)}
+        
+        /* MOBILE NAVIGATION */
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--superficie-color);
+            z-index: 1000;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+            border-top: 1px solid var(--borde-color);
+        }
+        .mobile-nav-inner {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            width: 100%;
+        }
+        .mobile-nav .sidebar-btn {
+            color: var(--texto-secundario);
+            padding: 0.5rem 0.25rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.2rem;
+            font-size: 0.75rem;
+            height: auto;
+            min-height: 50px;
+        }
+        .mobile-nav .sidebar-btn:hover {
+            color: var(--verde-principal);
+            background-color: transparent;
+        }
+        .mobile-nav .sidebar-btn.active {
+            color: var(--verde-principal);
+            background-color: transparent;
+        }
+        .mobile-nav .sidebar-btn.active::before {
+            display: block;
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 3px;
+            background-color: var(--verde-principal);
+            border-radius: 0 0 3px 3px;
+        }
+        .mobile-nav .sidebar-text {
+            display: block;
+        }
+        
+        @media (max-width: 992px) {
+            .page-wrapper { padding-left: 0; padding-bottom: 80px; }
+            .sidebar { display: none; }
+            .main-content { padding: 2rem 1.5rem; }
+            #view-title { font-size: 1.8rem; }
+            .view-header h1,.board-header h1{font-size:1.8rem}
+            .morgui-mascot { height: 50px; }
+            .mobile-nav { display: flex; }
+            .stat-card--chart{ flex-direction:column }
+        }
+        
+
+		
+		@media (max-width: 768px) {
+			.morganoboard-welcome-panel { display: none; }
+			.main-content { padding: 1.5rem 1rem; }
+			#view-title { font-size: 1.5rem; }
+			.view-header h1,.board-header h1{font-size:1.5rem}
+			.morgui-mascot { height: 40px; }
+			#categories-view .area-card { align-items: flex-start; }
+			.category-card-content { flex-direction: column; align-items: stretch; gap: 1rem; }
+			#categories-view .timeline-btn { margin-top: 1rem; width: 100%; }
+			.timeline-content { padding: 1rem; }
+			.simulacro-list-item { flex-direction: column; align-items: flex-start; }
+			.simulacro-list-item .action-btn { width: 100%; margin-left: 0; margin-top: 1rem; }
+			
+			/* CORRECCIONES PARA AFILIADOS */
+			.affiliate-upsell-container .action-btn { width: 100%; margin-left: 0; margin-top: 1rem; }
+			.affiliate-upsell-container { flex-direction: column; align-items: flex-start; }
+			
+	
+			/* Botones de compartir responsive */
+			.share-buttons { 
+				flex-direction: row;
+				flex-wrap: wrap;
+				justify-content: flex-start;
+			}
+			/* Y REEMPLÁZALO con esto: */
+			.share-btn {
+				padding: 12px; /* Aumenta el área del botón */
+				color: var(--blanco);
+				border-radius: 10px; /* Un poco más redondeado */
+				font-weight: 600;
+				text-decoration: none;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center; /* Centra el ícono */
+				gap: 0.5rem;
+				transition: transform 0.2s;
+				font-size: 1.1rem; /* Aumenta el tamaño base */
+				width: 48px;  /* Ancho fijo */
+				height: 48px; /* Alto fijo */
+			}
+			.share-btn svg {
+				width: 24px;
+				height: 24px;
+			}
+			
+			/* Dashboard de afiliados en móvil */
+			.affiliate-dashboard-grid {
+				grid-template-columns: 1fr;
+			}
+			
+			/* Tabla de referidos responsive */
+			#referrals-table th, #referrals-table td {
+				
+				padding: 0.6rem 0.5rem;
+				font-size: 0.65rem;
+			}
+			
+			/* Ajustes de cards */
+			.affiliate-card {
+				padding: 1.25rem;
+			}
+		}
+
+		
+		/* ============================================= */
+		/* == ESTILOS PARA LA NUEVA SECCIÓN DE AFILIADOS == */
+		/* ============================================= */
+		.affiliate-card { background-color: var(--superficie-color); border: 1px solid var(--borde-color); border-radius: 12px; padding: 1.5rem; }
+		.affiliate-mascot { max-width: 120px; margin: 0 auto 1.5rem; display: block; }
+		.affiliate-mascot.small { max-width: 90px; }
+		.affiliate-mascot.tiny { max-width: 70px; margin: 0; }
+		.affiliate-title { font-family: var(--font-titulos); font-size: 1.8rem; text-align: center; margin: 0 0 0.75rem; color: var(--texto-principal); }
+		.affiliate-subtitle { color: var(--texto-secundario); text-align: center; max-width: 600px; margin: 0 auto 2rem; line-height: 1.6; font-size: 1rem; }
+
+		/* Vista de Venta (Upsell) */
+		.affiliate-upsell-container { max-width: 800px; margin: 1rem auto; }
+		.affiliate-steps { margin: 2.5rem 0; display: flex; flex-direction: column; gap: 1.5rem; }
+		.step-item { display: flex; align-items: flex-start; gap: 1rem; text-align: left; }
+		.step-icon { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; background: var(--gradiente-tech-flow); color: var(--blanco); font-family: var(--font-titulos); font-weight: 700; display: grid; place-items: center; font-size: 1.2rem; }
+		.step-text h4 { margin: 0 0 0.25rem; font-family: var(--font-titulos); font-size: 1.1rem; }
+		.step-text p { margin: 0; color: var(--texto-secundario); font-size: 0.95rem; }
+
+		/* Vista de Registro */
+		.affiliate-register-container { max-width: 550px; margin: 1rem auto; }
+		#affiliate-register-form input { width: 100%; padding: 12px 15px; border: 1px solid var(--borde-color); border-radius: 8px; font-family: var(--font-cuerpo); font-size: 1rem; }
+		#affiliate-register-form label { text-align: left; }
+
+		/* Dashboard del Afiliado */
+		.affiliate-dashboard-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+ 
+		.affiliate-main-column, .affiliate-side-column { display: flex; flex-direction: column; gap: 1.5rem; }
+		
+
+		.card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; }
+		.card-header-icon { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+		.affiliate-card-title { font-family: var(--font-titulos); font-size: 1.3rem; margin: 0; text-align: left; }
+		.affiliate-card-subtitle { color: var(--texto-secundario); font-size: 0.9rem; margin: 0.25rem 0 0; text-align: left; }
+
+		.input-group { display: flex; }
+		.input-group input { border-right: 0; border-radius: 8px 0 0 8px; background: #F9FAFB; cursor: text; }
+		.input-group button { border-radius: 0 8px 8px 0; }
+		.input-group button.btn-icon { padding: 12px; }
+
+		#copy-link-feedback { font-size: 0.85rem; color: var(--success); font-weight: 500; }
+
+		.share-section { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--borde-color); }
+		.share-section p { font-weight: 500; font-size: 0.9rem; margin-bottom: 0.75rem; text-align: left; }
+		.share-buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+		.share-btn { padding: 8px 16px; color: var(--blanco); border-radius: 8px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; transition: transform 0.2s; font-size: 0.9rem;}
+		.share-btn:hover { transform: translateY(-2px); }
+		.share-btn.whatsapp { background-color: #25D366; }
+		.share-btn.facebook { background-color: #1877F2; }
+		.share-btn.twitter { background-color: #1DA1F2; }
+
+		.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
+		.stat-card { display: flex; align-items: center; gap: 1rem; background: var(--superficie-color); border: 1px solid var(--borde-color); border-radius: 12px; padding: 1rem; text-align: left; }
+		.stat-card p { margin: 0; font-size: 0.85rem; color: var(--texto-secundario); }
+		.stat-card h3 { margin: 0.25rem 0 0; font-family: var(--font-titulos); font-size: 1.5rem; }
+		.stat-icon { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;}
+		.stat-icon.yellow { background-color: #FFFBEB; color: var(--acento-ambar); }
+		.stat-icon.green { background-color: #F0FDF4; color: var(--success); }
+		.stat-icon.blue { background-color: #EFF6FF; color: #3B82F6; }
+		.stat-icon.violet { background-color: #F5F3FF; color: var(--acento-violeta); }
+		.stat-icon.coral { background-color: #FFF1F1; color: var(--error); }
+
+		.table-wrapper { overflow-x: auto; }
+		#referrals-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+		/*#referrals-table th, #referrals-table td { padding: 0.8rem 1rem; text-align: left; border-bottom: 1px solid var(--borde-color); font-size: 0.9rem; }*/
+		#referrals-table th { font-size: 0.75rem; color: var(--texto-secundario); text-transform: uppercase; }
+		#referrals-table tbody tr:last-child td { border-bottom: 0; }
+		.status-badge { padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600; text-transform: capitalize; }
+		.status-paid { background-color: #D1FAE5; color: #065F46; }
+		.status-pending { background-color: #FEF3C7; color: #92400E; }
+		.status-registered { background-color: #DBEAFE; color: #1E40AF; }
+
+		.affiliate-level-name { font-family: var(--font-titulos); font-size: 1.5rem; color: var(--acento-violeta); font-weight: 700; text-align: left; }
+		.progress-bar.violet { background: var(--acento-violeta); }
+		.leaderboard { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+		.leaderboard li { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--borde-color); }
+		.leaderboard li:last-child { border-bottom: 0; }
+		.leaderboard .rank { font-weight: 700; color: var(--texto-secundario); width: 20px; text-align: left; }
+		.leaderboard .name { font-weight: 500; text-align: left; }
+		.leaderboard .points { font-weight: 700; color: var(--verde-principal); }
+		
+		/* MEJORAS Y AJUSTES PARA AFILIADOS */
+		.stats-grid-2x2 { grid-template-columns: repeat(2, 1fr); }
+		
+		.share-btn.instagram { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+		.share-btn.tiktok { background-color: #000000; }
+
+		.level-tracker-container {
+			margin-top: 1rem;
+			display: flex;
+			flex-direction: column;
+			gap: 0.75rem;
+		}
+		.level-item {
+			display: flex;
+			align-items: center;
+			gap: 0.75rem;
+			padding: 0.5rem;
+			border-radius: 8px;
+			transition: all 0.2s ease;
+		}
+		.level-item .icon {
+			width: 24px;
+			height: 24px;
+			flex-shrink: 0;
+			display: grid;
+			place-items: center;
+			border-radius: 50%;
+		}
+		.level-item .info p {
+			margin: 0;
+			font-weight: 600;
+			color: var(--texto-principal);
+		}
+		.level-item .info span {
+			font-size: 0.8rem;
+			color: var(--texto-secundario);
+		}
+		.level-item.achieved {
+			background-color: #F0FDF4;
+		}
+		.level-item.achieved .icon {
+			background-color: var(--success);
+			color: var(--blanco);
+		}
+		.level-item.in-progress {
+			border: 2px solid var(--acento-violeta);
+		}
+		.level-item.in-progress .info p {
+			color: var(--acento-violeta);
+		}
+		.level-item.locked {
+			opacity: 0.6;
+		}
+		.level-item.locked .icon {
+			background-color: var(--borde-color);
+			color: var(--texto-secundario);
+		}
+		
+		#referrals-table tbody tr:last-child td {
+			border-bottom: 1px solid var(--borde-color);
+		}
+		/* Si la tabla está vacía, el card no tendrá un padding inferior excesivo */
+		.affiliate-card .table-wrapper:has(tbody:empty) {
+			display: none;
+		}
+		
+		.plan-pro {
+			font-weight: 600;
+			color: var(--success);
+		}
+		
+    </style>
+</head>
+
+
+
+
+
+<body>
+
+    <!-- Sección de Autenticación -->
+    <div id="morganoboard-auth-section" class="morganoboard-auth-wrapper morganoboard-hidden">
+        <div class="morganoboard-card">
+            <div class="morganoboard-welcome-panel">
+                <img src="https://i.ibb.co/zkg5kVc/Llamita1.png" alt="Morgui, la mascota de MorganoMedic" class="mascot" loading="lazy">
+                <h2>Bienvenido/a al Futuro</h2>
+                <p>Estás a un paso de unirte a la nueva generación de médicos. Inicia sesión con Google para empezar.</p>
+            </div>
+            <div class="morganoboard-form-panel">
+				<!-- Vista de Inicio de Sesión -->
+                <div id="morganoboard-google-signin-view">
+                    <div class="form-header"><img src="https://i.ibb.co/3YWQn17F/Logo-Verde.png" alt="Logo MorganoMedic"></div>
+                    <div id="google-signin-btn-container"></div>
+                    <div id="auth-message" class="morganoboard-message"></div>
+                </div>
+				<!-- Vista de Registro -->
+                <div id="morganoboard-register-view" class="morganoboard-hidden">
+                    <div class="form-header"><img src="https://i.ibb.co/3YWQn17F/Logo-Verde.png" alt="Logo MorganoMedic"></div>
+                    <h3 style="font-family: var(--font-titulos); text-align: center; margin-top:0; margin-bottom: 1rem;">Completa tu Registro</h3>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="progress-bar" style="width: 50%;"></div>
+                    </div>
+                    <form id="morganoboard-register-form">
+						<!-- Paso 1: Datos Personales -->
+                        <div class="form-step active" data-step="1">
+                            <h3>1. Datos Personales y de Usuario</h3>
+                            <div class="morganoboard-form-group"><label for="mb-reg-nombres">Nombres</label><input type="text" name="nombres" id="mb-reg-nombres" required placeholder="Ej: Ana Lucía"></div>
+                            <div class="morganoboard-form-group"><label for="mb-reg-apellidos">Apellidos</label><input type="text" name="apellidos" id="mb-reg-apellidos" required placeholder="Ej: Pérez Gómez"></div>
+                            <div class="morganoboard-form-group"><label for="mb-reg-username">Nombre de usuario (alias)</label><input type="text" name="username" id="mb-reg-username" required placeholder="Ej: DinaBoluarte"></div>
+                            <div class="morganoboard-form-group"><label for="mb-reg-dni">DNI</label><input type="text" name="dni" id="mb-reg-dni" required placeholder="Ej: 12345678"></div>
+                            <div class="morganoboard-form-group"><label for="mb-reg-fnac">Fecha de Nacimiento</label><input type="date" name="fechaNacimiento" id="mb-reg-fnac" required></div>
+                            <div class="morganoboard-form-group"><label for="mb-reg-wsp">WhatsApp</label><input type="tel" name="whatsApp" id="mb-reg-wsp" required placeholder="Ej: 987654321"></div>
+                            <div class="form-navigation-buttons"><button type="button" class="btn-next morganoboard-btn" style="width:100%">Siguiente</button></div>
+                        </div>
+                        <div class="form-step" data-step="2">
+                            <h3>2. Datos Académicos y de Ubicación</h3>
+                            <div class="morganoboard-form-group"><label for="mb-reg-uni">Universidad</label><input type="text" name="universidad" id="mb-reg-uni" required placeholder="Ej: Universidad Nacional Mayor de San Marcos"></div>
+                            <div class="morganoboard-form-group">
+                                <label for="mb-reg-carrera">Carrera</label>
+                                <select id="mb-reg-carrera" name="carrera" required>
+                                    <option value="" disabled selected>Selecciona tu carrera</option>
+                                    <option value="Medicina">Medicina</option>
+                                    <option value="Psicologia">Psicología</option>
+                                    <option value="Enfermeria">Enfermería</option>
+                                    <option value="Odontologia">Odontología</option>
+                                    <option value="Quimico Farmaceutico">Químico Farmacéutico</option>
+                                    <option value="Obstetricia">Obstetricia</option>
+                                    <option value="Nutricion">Nutrición</option>
+                                    <option value="Biologia">Biología</option>
+                                    <option value="Trabajo Social">Trabajo Social</option>
+                                    <option value="Ingenieria Sanitaria">Ingeniería Sanitaria</option>
+                                    <option value="Tecnologia Medica">Tecnología Médica</option>
+                                    <option value="Otro">Otro</option>
+                                </select>
+                            </div>
+                            <div class="morganoboard-form-group"><label for="mb-reg-programa">Programa de Interés</label><select id="mb-reg-programa" name="programa" required><option value="" disabled selected>Selecciona tu programa</option><option value="SERUMS 2026 - I">SERUMS 2026 - I</option><option value="ENAM 2025 - II">ENAM 2025 - II</option><option value="Residentado">Residentado</option></select></div>
+                            <div class="morganoboard-form-group"><label for="mb-reg-aegreso">Año de Egreso</label><input type="number" name="anioEgreso" id="mb-reg-aegreso" required placeholder="Ej: 2023" min="1950" max="2050"></div>
+                            <div class="morganoboard-form-group"><label for="mb-reg-dep">Departamento</label><input type="text" name="departamento" id="mb-reg-dep" required></div>
+                            <div class="morganoboard-form-group"><label for="mb-reg-prov">Provincia</label><input type="text" name="provincia" id="mb-reg-prov" required></div>
+                            <div class="morganoboard-form-group"><label for="mb-reg-dist">Distrito</label><input type="text" name="distrito" id="mb-reg-dist" required></div>
+                            <div class="form-navigation-buttons"><button type="button" class="morganoboard-btn btn-secondary btn-prev">Anterior</button><button type="submit" id="morganoboard-register-button" class="morganoboard-btn">Crear mi Cuenta</button></div>
+                        </div>
+                    </form>
+                    <div id="morganoboard-register-message" class="morganoboard-message error"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+	
+	
+	
+	<!-- Contenedor principal de la aplicación (Dashboard) -->
+    <div id="page-wrapper" class="page-wrapper morganoboard-hidden">
+        <!-- Menú Lateral Unificado -->
+		<nav class="sidebar" aria-label="Navegación principal">
+            <a href="#inicio">
+                <img src="https://i.ibb.co/3YWQn17F/Logo-Verde.png" alt="MorganoMedic Isotipo" class="sidebar-logo">
+            </a>
+            <div class="sidebar-nav">
+                <button class="sidebar-btn active" data-view="inicio"><i data-feather="home"></i> <span class="sidebar-text">Inicio</span></button>
+                <button class="sidebar-btn" data-view="ruta"><i data-feather="map"></i> <span class="sidebar-text">Ruta de Aprendizaje</span></button>
+                <button class="sidebar-btn" data-view="banqueos"><i data-feather="target"></i> <span class="sidebar-text">Banqueos</span></button>
+                <!-- NUEVO CÓDIGO A PEGAR AQUÍ -->
+                <button class="sidebar-btn" data-view="flashcards"><i data-feather="zap"></i> <span class="sidebar-text">Flashcards</span></button>
+                <!-- FIN NUEVO CÓDIGO -->
+                <button class="sidebar-btn" data-view="simulacros"><i data-feather="edit-3"></i> <span class="sidebar-text">Simulacros</span></button>
+                <button class="sidebar-btn" data-view="ranking"><i data-feather="bar-chart-2"></i> <span class="sidebar-text">Ranking</span></button>
+                <button class="sidebar-btn" data-view="afiliados"><i data-feather="dollar-sign"></i> <span class="sidebar-text">Programa de Referidos</span></button>
+				<!-- <button class="sidebar-btn" data-view="notificaciones"><i data-feather="bell"></i> <span class="sidebar-text">Notificaciones</span></button> -->
+				
+
+            </div>
+        </nav>
+		
+		<!-- Contenido Principal -->
+        <main class="main-content">
+            <header class="board-header">
+                <div class="header-title-container">
+                    <h1 id="view-title">Bienvenido</h1>
+                </div>
+				
+                <div class="user-profile">
+                    <span class="user-name" id="board-user-name"></span>
+                    <div class="user-initial" id="board-user-initial"></div>
+                    <span id="morganoboard-logout-button" class="logout-icon" title="Cerrar Sesión" style="cursor: pointer;"><i data-feather="log-out"></i></span>
+                </div>
+            </header>
+            <div id="view-container"></div>
+        </main>
+    </div>
+
+    <nav id="mobile-nav" class="mobile-nav morganoboard-hidden">
+        <div class="mobile-nav-inner">
+            <button class="sidebar-btn active" data-view="inicio"><i data-feather="home"></i><span class="sidebar-text">Inicio</span></button>
+            <button class="sidebar-btn" data-view="ruta"><i data-feather="map"></i><span class="sidebar-text">Ruta</span></button>
+            <button class="sidebar-btn" data-view="banqueos"><i data-feather="target"></i><span class="sidebar-text">Banqueo</span></button>
+            <!-- NUEVO CÓDIGO A PEGAR AQUÍ -->
+            <button class="sidebar-btn" data-view="flashcards"><i data-feather="zap"></i><span class="sidebar-text">Flash</span></button>
+            <!-- FIN NUEVO CÓDIGO -->
+            <button class="sidebar-btn" data-view="simulacros"><i data-feather="edit-3"></i><span class="sidebar-text">Simulacros</span></button>
+            <button class="sidebar-btn" data-view="ranking"><i data-feather="bar-chart-2"></i><span class="sidebar-text">Ranking</span></button>
+			<button class="sidebar-btn" data-view="afiliados"><i data-feather="dollar-sign"></i> <span class="sidebar-text">Afiliados</span></button>
+
+        </div>
+    </nav>
+    
+	<!-- Modal Global de Notificaciones -->
+    <div id="notification-modal" class="modal-overlay morganoboard-hidden">
+        <div class="modal-content">
+            <button id="modal-close-btn" class="modal-close-btn">&times;</button>
+            <div id="modal-body"></div>
+            <a id="whatsapp-join-link" href="#" target="_blank" rel="noopener noreferrer" class="morganoboard-btn btn-full-width" style="margin-top: 1.5rem; display: none;">Únete al grupo</a>
+        </div>
+    </div>
+
+	
+	
+	<!-- Plantillas HTML para las vistas -->
+    <div id="html-templates" class="morganoboard-hidden">
+        <template id="view-template-inicio">
+            <div class="dashboard-grid">
+                <div id="last-classes-container" class="dashboard-widget" style="grid-column: 1 / -1;"></div>
+                
+                <div id="program-container" class="dashboard-widget"></div> <div id="plan-container" class="dashboard-widget"></div>
+                
+                <div id="progress-container" class="dashboard-widget"></div>
+                <div id="streak-container" class="dashboard-widget"></div>
+                
+                <div id="badges-container" class="dashboard-widget"></div>
+            </div>
+        </template>
+		
+        <template id="view-template-ruta">
+            <div id="ruta-area-selection"></div>
+            <div id="ruta-learning-path" class="morganoboard-hidden"></div>
+        </template>
+
+        <template id="view-template-banqueos">
+            <div id="banqueos-areas-view"></div>
+            <div id="banqueos-categories-view" class="morganoboard-hidden"></div>
+            <div id="banqueos-timeline-view" class="morganoboard-hidden"></div>
+        </template>
+        
+        <!-- NUEVO CÓDIGO: PLANTILLA FLASHCARDS (ESTILO MINIMALISTA) -->
+        <template id="view-template-flashcards">
+            <!-- Nivel 1: Selección de Áreas (Ej. Medicina Interna) -->
+            <div id="fc-areas-view"></div>
+
+            <!-- Nivel 2: Selección de Categorías (Ej. Cardiología) -->
+            <div id="fc-categories-view" class="morganoboard-hidden"></div>
+
+            <!-- Nivel 3: Lista de Mazos (Ej. Fármacos Esenciales) -->
+            <div id="fc-decks-view" class="morganoboard-hidden"></div>
+        </template>
+        
+        <template id="view-template-simulacros">
+            <div id="simulacros-areas-view"></div>
+            <div id="simulacros-categories-view" class="morganoboard-hidden"></div>
+            <div id="simulacros-list-view" class="morganoboard-hidden"></div>
+        </template>
+        
+        <template id="view-template-ranking">
+            <div id="user-stats-container"></div>
+            <h2 style="font-family:var(--font-titulos); margin-top: 2rem;">Clasificación General</h2>
+            <div id="ranking-list-container" class="ranking-table-container"></div>
+        </template>
+
+        <template id="component-template-area-skeleton">
+            <div class="skeleton-card" aria-hidden="true">
+                <div class="skeleton skeleton-icon" style="border-radius: 12px;"></div>
+                <div class="skeleton-text-group">
+                    <div class="skeleton skeleton-text"></div>
+                    <div class="skeleton skeleton-text short"></div>
+                </div>
+            </div>
+        </template>
+        
+        <template id="component-template-timeline-item">
+            <div class="timeline-item">
+                <div class="timeline-connector"></div>
+                <div class="timeline-icon"></div>
+                <div class="timeline-content">
+                    <h3 class="timeline-content__title"></h3>
+                    <p class="timeline-content__description"></p>
+                    <div class="timeline-button-container"></div>
+                </div>
+            </div>
+        </template>
+        
+        <template id="component-template-simulacro-item">
+            <div class="simulacro-list-item">
+                <div class="simulacro-list-item__icon"></div>
+                <div class="simulacro-list-item__info">
+                    <h3 class="simulacro-list-item__title"></h3>
+                    <div class="simulacro-list-item__meta">
+                        <span class="meta-preguntas"></span>
+                        <span>&bull;</span>
+                        <span class="meta-tiempo"></span>
+                    </div>
+                    <div class="simulacro-list-item__result"></div>
+                </div>
+                <div class="simulacro-button-container"></div>
+            </div>
+        </template>
+		
+		<!-- Programa de Afiliados -->
+		<template id="view-template-afiliados">
+			<div id="affiliate-upsell-view" class="affiliate-upsell-container">
+				<div class="affiliate-card affiliate-upsell-card">
+					<img src="https://i.ibb.co/RT1XSMQf/Llamita-segura-de-si-misma.png" alt="Morgui te invita al programa de afiliados" class="affiliate-mascot">
+					<h2 class="affiliate-title">Conviértete en Afiliado y Gana Mientras Ayudas a Otros</h2>
+					<p class="affiliate-subtitle">El Programa de Afiliados es un beneficio exclusivo para nuestros estudiantes con un plan PRO. ¡Empieza a compartir y obtén increíbles recompensas!</p>
+					
+					<div class="affiliate-steps">
+						<div class="step-item">
+							<div class="step-icon">1</div>
+							<div class="step-text">
+								<h4>Activa tu Plan PRO</h4>
+								<p>Obtén acceso inmediato a tu enlace de afiliado único y a todos los beneficios de la plataforma.</p>
+							</div>
+						</div>
+						<div class="step-item">
+							<div class="step-icon">2</div>
+							<div class="step-text">
+								<h4>Consigue 5 Referidos</h4>
+								<p>Cuando 5 amigos se inscriban con tu enlace, ¡tu suscripción al Plan PRO se paga sola!</p>
+							</div>
+						</div>
+						<div class="step-item">
+							<div class="step-icon">3</div>
+							<div class="step-text">
+								<h4>Gana Comisiones</h4>
+								<p>A partir de tu 6to referido, recibirás una comisión de <strong>S/ 20</strong> por cada nuevo estudiante.</p>
+							</div>
+						</div>
+					</div>
+			
+					<a href="https://morganomedic.com/serums/#precios" target="_blank" class="morganoboard-btn btn-full-width">¡Quiero ser PRO y Empezar a Ganar!</a>
+				</div>
+			</div>
+
+			<div id="affiliate-register-view" class="affiliate-register-container" style="display: none;">
+				<div class="affiliate-card affiliate-register-card">
+					<img src="https://i.ibb.co/tMqxDv0T/Llamita-con-diploma.png" alt="Activa tu beneficio" class="affiliate-mascot small">
+					<h2 class="affiliate-title">¡Estás a un paso de ser Afiliado!</h2>
+					<p class="affiliate-subtitle">Como estudiante PRO, este beneficio ya es tuyo. Solo necesitamos tu número de celular asociado a Yape para enviarte tus comisiones. ¡Así de simple!</p>
+					<form id="affiliate-register-form">
+						<div class="morganoboard-form-group">
+							<label for="aff-yape">Tu Número de Celular asociado a Yape</label>
+							<input type="tel" id="aff-yape" name="yapeNumber" required placeholder="Ej: 987654321" pattern="[0-9]{9}">
+						</div>
+						<button type="submit" id="aff-register-btn" class="morganoboard-btn btn-full-width">Activar mi Cuenta de Afiliado</button>
+					</form>
+					<div id="aff-register-message" class="morganoboard-message"></div>
+				</div>
+			</div>
+
+			<div id="affiliate-dashboard-view" class="affiliate-dashboard-grid" style="display: none;">
+				<div class="affiliate-main-column">
+					<div class="stats-grid stats-grid-2x2">
+						<div class="stat-card"><div class="stat-icon yellow"><i data-feather="clock"></i></div><div><p>Saldo Pendiente</p><h3 id="stat-pending">S/ 0.00</h3></div></div>
+						<div class="stat-card"><div class="stat-icon green"><i data-feather="check-circle"></i></div><div><p>Total Pagado</p><h3 id="stat-paid">S/ 0.00</h3></div></div>
+						<div class="stat-card"><div class="stat-icon blue"><i data-feather="users"></i></div><div><p>Total Referidos</p><h3 id="stat-referrals">0</h3></div></div>
+						<div class="stat-card"><div class="stat-icon violet"><i data-feather="mouse-pointer"></i></div><div><p>Total Clics</p><h3 id="stat-clicks">0</h3></div></div>
+					</div>
+					<div class="affiliate-card">
+						<div class="card-header">
+							<div>
+								<h2 class="affiliate-card-title">Tu Centro de Mando</h2>
+								<p class="affiliate-card-subtitle">Copia tu enlace y compártelo para empezar a ganar.</p>
+							</div>
+							<img src="https://i.ibb.co/20Sbc0BL/Llamita-logro-su-objetivo.png" alt="Morgui Festejando" class="affiliate-mascot tiny">
+						</div>
+						<div class="morganoboard-form-group">
+							<label for="aff-link">Tu Enlace de Afiliado Único</label>
+							<div class="input-group">
+								<input type="text" id="aff-link" value="cargando..." readonly>
+								<button id="copy-aff-link-btn" class="morganoboard-btn btn-icon" title="Copiar enlace"><i data-feather="copy"></i></button>
+							</div>
+							<p id="copy-link-feedback" style="height: 1.2rem; margin-top: 0.5rem;"></p>
+						</div>
+						<div class="share-section">
+							<p>O compártelo directamente:</p>
+								<div class="share-buttons">
+									<a id="share-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="share-btn whatsapp" title="Compartir en WhatsApp"><i data-feather="message-circle"></i></a>
+									<a id="share-facebook" href="#" target="_blank" rel="noopener noreferrer" class="share-btn facebook" title="Compartir en Facebook"><i data-feather="facebook"></i></a>
+									<a id="share-instagram" href="#" class="share-btn instagram" title="Copiar enlace para Instagram"><i data-feather="instagram"></i></a>
+									<a id="share-tiktok" href="#" class="share-btn tiktok" title="Copiar enlace para TikTok"><i data-feather="music"></i></a>
+								</div>
+						</div>
+					</div>
+					<div class="affiliate-card">
+						<h2 class="affiliate-card-title">Detalle de Tus Referidos</h2>
+						<div class="table-wrapper">
+							<table id="referrals-table">
+								<thead><tr><th>Referido</th><th>Fecha</th><th style="text-align: right;">Comisión</th><th style="text-align: center;">Plan</th></tr></thead>
+								<tbody></tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+				<div class="affiliate-side-column">
+					<div class="affiliate-card">
+						<h3 class="affiliate-card-title">Meta: ¡Tu Plan Gratis!</h3>
+						<p id="goal-progress-text" class="affiliate-card-subtitle">Consigue 5 referidos y tu plan se paga solo.</p>
+						<div class="progress-bar-container" style="margin-top: 1rem;"><div id="goal-progress-bar" class="progress-bar" style="width: 0%; height: 16px; align-items: center; justify-content: center; display: flex; color: var(--texto-principal); font-weight: 600; font-size: 0.8rem;"></div></div>
+					</div>
+					<div class="affiliate-card">
+						 <div class="card-header-icon"><div class="stat-icon violet"><i data-feather="award"></i></div><h3 class="affiliate-card-title" style="font-size: 1.2rem;">Tu Nivel de Afiliado</h3></div>
+						 <p id="level-progress-text" class="affiliate-card-subtitle">Sigue así para subir de nivel.</p>
+						 <div id="level-tracker" class="level-tracker-container">
+							</div>
+					</div>
+					<div class="affiliate-card">
+						<div class="card-header-icon"><div class="stat-icon coral"><i data-feather="trending-up"></i></div><h3 class="affiliate-card-title" style="font-size: 1.2rem;">Top 5 Afiliados</h3></div>
+						<ul id="leaderboard-list" class="leaderboard"></ul>
+					</div>
+				</div>
+			</div>
+		</template>		
+		
+		<!--SKELETONS -->
+		<template id="view-template-afiliados-skeleton">
+			<div class="affiliate-dashboard-grid">
+				<div class="affiliate-main-column">
+					<div class="stats-grid stats-grid-2x2">
+						<div class="skeleton" style="height: 80px; border-radius: 12px;"></div>
+						<div class="skeleton" style="height: 80px; border-radius: 12px;"></div>
+						<div class="skeleton" style="height: 80px; border-radius: 12px;"></div>
+						<div class="skeleton" style="height: 80px; border-radius: 12px;"></div>
+					</div>
+					<div class="affiliate-card">
+						<div class="skeleton" style="height: 28px; width: 60%; margin-bottom: 1.5rem;"></div>
+						<div class="skeleton" style="height: 16px; width: 40%; margin-bottom: 0.5rem;"></div>
+						<div class="skeleton" style="height: 48px; width: 100%;"></div>
+					</div>
+					<div class="affiliate-card">
+						<div class="skeleton" style="height: 24px; width: 50%; margin-bottom: 1.5rem;"></div>
+						<div class="skeleton" style="height: 40px; width: 100%; margin-bottom: 0.5rem;"></div>
+						<div class="skeleton" style="height: 40px; width: 100%; margin-bottom: 0.5rem;"></div>
+					</div>
+				</div>
+				<div class="affiliate-side-column">
+					<div class="skeleton" style="height: 120px; border-radius: 12px;"></div>
+					<div class="skeleton" style="height: 220px; border-radius: 12px;"></div>
+					<div class="skeleton" style="height: 200px; border-radius: 12px;"></div>
+				</div>
+			</div>
+		</template>
+
+		
+    </div>
+    
+<script>    
+    
+    (function() {
+        // Define aquí la versión actual de tu despliegue
+        const APP_VERSION = 'morgano_v16_fix_final'; 
+
+        // Si el usuario no tiene esta versión guardada, limpiamos todo
+        if (localStorage.getItem('app_deploy_version') !== APP_VERSION) {
+            console.log('Detectada versión antigua. Limpiando caché...');
+            
+            // 1. Borrar todo el LocalStorage (elimina datos corruptos)
+            localStorage.clear();
+            
+            // 2. Guardar la nueva versión para no borrar en la próxima recarga
+            localStorage.setItem('app_deploy_version', APP_VERSION);
+            
+            // 3. Forzar recarga del servidor (ignora caché del navegador)
+            window.location.reload(true);
+        }
+    })();
+    
+    
+    (function() {
+            'use strict';
+
+            // =========================================================================
+            // 1. CONFIGURACIÓN Y SUPABASE
+            // =========================================================================
+            const CONFIG = {
+                SUPABASE_URL: 'https://julvopsuooinryzugwws.supabase.co',
+                SUPABASE_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp1bHZvcHN1b29pbnJ5enVnd3dzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM2NjM2NzgsImV4cCI6MjA3OTIzOTY3OH0.60LByxBPXlT3seGc-Xt7zAJDHcPXp7sHuQJCDUgsNho',
+                CACHE_VERSION: 'v3.0-clean',
+                TTL: { DEFAULT: 300000, STATIC: 3600000 } // 5 min, 1 hora
+            };
+
+            // Inicializar Cliente Supabase
+            const supabase = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+
+            // Polyfills
+            window.requestIdleCallback = window.requestIdleCallback || function(cb) {
+                return setTimeout(() => cb({ didTimeout: false, timeRemaining: () => Math.max(0, 50 - (Date.now() - start)) }), 1);
+            };
+
+            window.onGoogleLibraryLoad = function() {
+                if (window.Auth) {
+                    // CAMBIO AQUÍ: Agregamos "window." antes de Auth
+                    window.handleGoogleSignIn = window.Auth.handleSignIn; 
+
+                    if (window.App) {
+                         App.init();
+                    }
+                }
+            };
+
+            // =========================================================================
+            // 2. MÓDULO DE CACHÉ (Intacto según tu versión)
+            // =========================================================================
+            const CacheManager = (() => {
+                const prefix = `morgano_${CONFIG.CACHE_VERSION}_`;
+
+                const set = (key, data, ttl = CONFIG.TTL.DEFAULT) => {
+                    try {
+                        const item = { data, timestamp: Date.now(), ttl };
+                        localStorage.setItem(prefix + key, JSON.stringify(item));
+                        return true;
+                    } catch (e) {
+                        console.warn('Cache set failed', e);
+                        return false;
+                    }
+                };
+
+                const get = (key) => {
+                    try {
+                        const itemStr = localStorage.getItem(prefix + key);
+                        if (!itemStr) return null;
+                        const item = JSON.parse(itemStr);
+                        if (item.ttl && (Date.now() - item.timestamp) > item.ttl) {
+                            localStorage.removeItem(prefix + key);
+                            return null;
+                        }
+                        return item.data;
+                    } catch { return null; }
+                };
+
+                const remove = (key) => localStorage.removeItem(prefix + key);
+
+                const invalidate = (match) => {
+                    Object.keys(localStorage).forEach(k => {
+                        if (k.startsWith(prefix + match)) localStorage.removeItem(k);
+                    });
+                };
+
+                return { get, set, remove, invalidate };
+            })();
+
+            // =========================================================================
+            // 3. MÓDULO DE AUTENTICACIÓN (Migrado a Supabase)
+            // =========================================================================
+            const Auth = (() => {
+                let googleUserData = null;
+                let currentStep = 0;
+                let affiliateOffer = null;
+
+                const DOM = {
+                    authSection: document.getElementById('morganoboard-auth-section'),
+                    dashboardWrapper: document.getElementById('page-wrapper'),
+                    googleSigninView: document.getElementById('morganoboard-google-signin-view'),
+                    registerView: document.getElementById('morganoboard-register-view'),
+                    registerForm: document.getElementById('morganoboard-register-form'),
+                    logoutButton: document.getElementById('morganoboard-logout-button'),
+                    authMessage: document.getElementById('auth-message'),
+                    registerMessage: document.getElementById('morganoboard-register-message'),
+                    steps: document.querySelectorAll('#morganoboard-register-form .form-step'),
+                    progressBar: document.getElementById('progress-bar')
+                };
+
+                // Lógica de afiliados (Cookie)
+                const checkAffiliateCookie = async () => {
+                    const match = document.cookie.match(new RegExp('(^| )morgano_ref_id=([^;]+)'));
+                    if (match) {
+                        const affiliateId = match[2];
+                        // Consultar oferta en Supabase
+                        const { data, error } = await supabase
+                            .from('afiliados')
+                            .select('profiles(nombres)')
+                            .eq('afiliado_referidor_id', affiliateId) //codigo_referido xAlex
+                            .single();
+
+                        if (data && data.profiles) {
+                            affiliateOffer = { id: affiliateId, name: data.profiles.nombres };
+                            const welcomePanel = DOM.authSection.querySelector('.morganoboard-welcome-panel');
+                            if (welcomePanel) {
+                                welcomePanel.querySelector('h2').innerHTML = `¡Gracias a ${data.profiles.nombres}!`;
+                                welcomePanel.querySelector('p').innerHTML = `Has sido invitado/a y tienes beneficios especiales. ¡Inicia sesión!`;
+                            }
+                        }
+                    }
+                };
+
+                const initGoogleSignIn = () => {
+                    if (typeof google === 'undefined' || !google.accounts) {
+                        setTimeout(initGoogleSignIn, 100);
+                        return;
+                    }
+                    checkAffiliateCookie();
+                    google.accounts.id.initialize({
+                        client_id: "160669319361-pqtig8ihoi8is22oeegmis1qjdt3q0t8.apps.googleusercontent.com",
+                        callback: handleSignIn
+                    });
+                    google.accounts.id.renderButton(
+                        document.getElementById("google-signin-btn-container"),
+                        { theme: "outline", size: "large", width: "300" }
+                    );
+                };
+
+                // --- CORE DE MIGRACIÓN: LOGIN CON SUPABASE ---
+                const handleSignIn = async (response) => {
+                    if (DOM.authMessage) DOM.authMessage.textContent = 'Verificando credenciales...';
+
+                    // 1. Intercambiar token de Google por sesión de Supabase
+                    const { data: authData, error: authError } = await supabase.auth.signInWithIdToken({
+                        provider: 'google',
+                        token: response.credential,
+                    });
+
+                    if (authError || !authData.session) {
+                        console.error("Error Auth:", authError);
+                        if (DOM.authMessage) DOM.authMessage.textContent = 'Error al conectar con Google.';
+                        return;
+                    }
+
+                    const userId = authData.session.user.id;
+                    const email = authData.session.user.email;
+                    const metadata = authData.session.user.user_metadata;
+
+                    // 2. Verificar si existe perfil en 'public.profiles'
+                    const { data: profile, error: profileError } = await supabase
+                        .from('profiles')
+                        .select('*')
+                        .eq('id', userId)
+                        .single();
+
+                    if (profile) {
+                        // USUARIO EXISTE -> LOGIN
+                        App.login(profile);
+                    } else {
+                        // USUARIO NUEVO -> REGISTRO
+                        googleUserData = {
+                            id: userId, // Guardamos el UUID para el registro
+                            email: email,
+                            nombres: metadata.name || '', // Google suele dar 'name' o 'given_name'
+                            apellidos: metadata.family_name || '',
+                            avatar_url: metadata.avatar_url
+                        };
+
+                        DOM.googleSigninView?.classList.add('morganoboard-hidden');
+                        DOM.registerView?.classList.remove('morganoboard-hidden');
+
+                        // Pre-llenar formulario
+                        const nombresInput = document.getElementById('mb-reg-nombres');
+                        if (nombresInput) nombresInput.value = googleUserData.nombres;
+                        showStep(0);
+                    }
+                };
+
+                const handleRegisterSubmit = async (e) => {
+                    e.preventDefault();
+                    const btn = document.getElementById('morganoboard-register-button');
+                    if (btn) btn.disabled = true;
+                    if (DOM.registerMessage) DOM.registerMessage.textContent = 'Creando tu perfil...';
+
+                    const formData = new FormData(DOM.registerForm);
+
+                    // Construir objeto perfil
+                    const newProfile = {
+                        id: googleUserData.id, // Importante: Usar el mismo UUID de Auth
+                        email: googleUserData.email,
+                        nombres: formData.get('nombres') || googleUserData.nombres,
+                        apellidos: formData.get('apellidos') || googleUserData.apellidos,
+                        username: formData.get('username'),
+                        dni:formData.get('dni'),
+                        fecha_nacimiento: formData.get('fechaNacimiento'),
+                        whatsapp: formData.get('whatsApp'),
+                        universidad: formData.get('universidad'),
+                        carrera: formData.get('carrera'),
+                        
+                        anio_egreso: formData.get('anioEgreso'),
+                        departamento : formData.get('departamento'),
+                        provincia: formData.get('provincia'),
+                        distrito: formData.get('distrito'),
+                        
+                        programa: formData.get('programa'), // Asegúrate que el select tenga name="programa"
+                        plan_suscripcion: 'Free', // Default
+                        avatar_url: googleUserData.avatar_url,
+                        fecha_registro: new Date()
+                            
+                    };
+                    
+
+                    // Insertar en Supabase
+                    const { error } = await supabase.from('profiles').insert(newProfile);
+
+                    if (error) {
+                        console.error("Error registro:", error);
+                        if (DOM.registerMessage) DOM.registerMessage.textContent = 'Error al guardar datos. Intenta de nuevo.';
+                        if (btn) btn.disabled = false;
+                    } else {
+                        // Si hay afiliado, registrar la referencia (Opcional/Futuro)
+                        if (affiliateOffer) {
+                            // Aquí podrías insertar en tabla 'referidos'
+                            // await supabase.from('referidos').insert(...)
+                        }
+                        App.login(newProfile);
+                    }
+                };
+
+                const showStep = (stepIndex) => {
+                    DOM.steps.forEach((step, index) => step.classList.toggle('active', index === stepIndex));
+                    if (DOM.progressBar) DOM.progressBar.style.width = `${((stepIndex + 1) / DOM.steps.length) * 100}%`;
+                    currentStep = stepIndex;
+                };
+
+                const logout = async () => {
+                    await supabase.auth.signOut();
+                    localStorage.clear();
+                    window.location.reload();
+                };
+
+                const showView = (view) => {
+                    DOM.authSection?.classList.toggle('morganoboard-hidden', view !== 'auth');
+                    DOM.dashboardWrapper?.classList.toggle('morganoboard-hidden', view !== 'dashboard');
+                    if (view === 'auth') initGoogleSignIn();
+                };
+
+                // Listeners
+                DOM.logoutButton?.addEventListener('click', logout);
+                DOM.registerForm?.addEventListener('submit', handleRegisterSubmit);
+                DOM.registerForm?.addEventListener('click', (e) => {
+                    if (e.target.matches('.btn-next')) showStep(currentStep + 1);
+                    if (e.target.matches('.btn-prev')) showStep(currentStep - 1);
+                });
+
+                return { initGoogleSignIn, handleSignIn, showView };
+            })();
+    
+            // =========================================================================
+            // 4. MÓDULO DE API (Migrado a Supabase - Core y Ruta)
+            // =========================================================================
+            const API = (() => {
+                
+                // --- NUEVA FUNCIÓN GENÉRICA (AÑADIR ESTO) ---
+                const callRPC = async (rpcName, params = {}) => {
+                    try {
+                        const { data, error } = await supabase.rpc(rpcName, params);
+
+                        if (error) {
+                            console.error(`Error RPC [${rpcName}]:`, error);
+                            return { success: false, message: 'Error de conexión con la base de datos.' };
+                        }
+
+                        // Tus funciones SQL ya devuelven { success: true, data: ... }
+                        // Devolvemos 'data' directamente porque Supabase ya lo parsea
+                        return data; 
+                    } catch (e) {
+                        console.error(`Excepción RPC [${rpcName}]:`, e);
+                        return { success: false, message: e.message };
+                    }
+                };
+                // --------------------------------------------
+
+                // Helper para "Stale-While-Revalidate" (Caché inteligente)
+                const smartCall = async (key, fetcher, ttl = 300000) => {
+                    const cached = CacheManager.get(key);
+                    if (cached) {
+                        // Si hay caché, revalidamos en fondo
+                        fetcher().then(res => {
+                            if (res.success && JSON.stringify(res.data) !== JSON.stringify(cached)) {
+                                CacheManager.set(key, res.data, ttl);
+                                console.log(`Dato actualizado en background: ${key}`);
+                            }
+                        });
+                        return { success: true, data: cached, fromCache: true };
+                    }
+                    // Si no hay caché, esperamos la respuesta
+                    const res = await fetcher();
+                    if (res.success) CacheManager.set(key, res.data, ttl);
+                    return res;
+                };
+
+                // Helper interno para buscar UUID por Email (necesario para tablas con relación)
+                const getUserId = async (email) => {
+                    const { data } = await supabase.from('profiles').select('id').eq('email', email).single();
+                    return data?.id;
+                };
+
+                // --- IMPLEMENTACIÓN DE FUNCIONES ---
+
+                // 1. DATOS DEL DASHBOARD (Inicio) - MODO DEPURACION
+                // 1. DATOS DEL DASHBOARD (Inicio) - OPTIMIZADO CON RPC
+                const getDashboardData = async (payload) => {
+                    // Mantenemos smartCall para que la caché siga funcionando igual de rápido
+                    return smartCall(`dashboard_${payload.email}`, async () => {
+                        try {
+                            // 1. Obtenemos el UUID a partir del correo (necesario para la RPC)
+                            const userId = await getUserId(payload.email);
+                            if (!userId) throw new Error('Usuario no encontrado');
+
+                            // 2. ¡MAGIA! Una sola llamada al servidor hace todo el trabajo sucio
+                            // Llamamos a la función SQL #4 (get_home_dashboard)
+                            const response = await callRPC('get_home_dashboard', { p_user_id: userId });
+
+                            if (response && response.success) {
+                                return { success: true, data: response.data };
+                            } else {
+                                throw new Error(response?.message || 'Error al cargar dashboard');
+                            }
+
+                        } catch (e) {
+                            console.error("API Dashboard Error:", e);
+                            // Fallback: Retornamos data vacía para que no se rompa la UI si falla la red
+                            return { 
+                                success: false, 
+                                message: e.message,
+                                data: { 
+                                    gamification: { points: 0, streak: 0, level: 'Desconectado', progress: 0 },
+                                    lastClasses: []
+                                } 
+                            };
+                        }
+                    });
+                };       
+
+                
+                // 2. RUTA DE APRENDIZAJE - OPTIMIZADO CON RPC
+                const getLearningPathData = async (payload) => {
+                    return smartCall(`learningPath_${payload.email}`, async () => {
+                        try {
+                            const userId = await getUserId(payload.email);
+                            if (!userId) throw new Error('Usuario no encontrado');
+
+                            // Llamamos a la función SQL #9 (get_cursos_list)
+                            // Esta función ya calcula candados, planes y progreso
+                            const response = await callRPC('get_cursos_list', { p_user_id: userId });
+
+                            if (response && response.success) {
+                                return { success: true, data: response.data };
+                            } else {
+                                throw new Error(response?.message || 'Error al cargar ruta');
+                            }
+                        } catch (e) {
+                            console.error("API LearningPath Error:", e);
+                            return { success: false, message: e.message };
+                        }
+                    });
+                };
+
+                // --- MÉTODOS PENDIENTES (Se llenarán en el Bloque 3 y 4) ---
+
+                // 3. BANQUEOS Y SIMULACROS - CATEGORÍAS (Nueva función)
+                // Reemplaza la antigua getCategoriesGeneric con esto:
+                const getCategoriesGeneric = async (email, programa, type, cachePrefix) => {
+                    return smartCall(`${cachePrefix}_${email}`, async () => {
+                        try {
+                            const userId = await getUserId(email);
+                            
+                            // Llamamos a la nueva función SQL que filtra por programa automáticamente
+                            const response = await callRPC('get_exam_categories', {
+                                p_user_id: userId,
+                                p_tipo: type // 'banqueo' o 'simulacro'
+                            });
+
+                            if (response && response.success) {
+                                return response; // Retorna { success: true, data: { categorias: [...] } }
+                            } else {
+                                throw new Error(response?.message || 'Error al cargar categorías');
+                            }
+                        } catch (e) {
+                            console.error("API Categories Error:", e);
+                            return { success: false, message: e.message };
+                        }
+                    });
+                };
+
+                // Actualizar las llamadas:
+                const getCategoriasBanqueo = async (p) => getCategoriesGeneric(p.email, p.programa, 'banqueo', 'cat_banqueo');
+                const getCategoriasSimulacro = async (p) => getCategoriesGeneric(p.email, p.programa, 'simulacro', 'cat_simulacro');
+                
+            
+                // --- NUEVAS FUNCIONES FLASHCARDS ---
+                // --- NUEVAS FUNCIONES FLASHCARDS ---
+                // CORRECCIÓN: Usar '=' en lugar de ':' y eliminar las comas finales
+                
+                const getFlashcardCategories = async (p) => smartCall(`fc_cats_${p.email}`, async () => callRPC('get_flashcard_categories', { p_user_id: await getUserId(p.email) }));
+                const getFlashcardDecks = async (p) => smartCall(`fc_decks_${p.catId}_${p.email}`, async () => callRPC('get_flashcard_decks_list', { p_user_id: await getUserId(p.email), p_categoria_id: p.catId }));
+                // --- NUEVAS FUNCIONES FLASHCARDS (CORREGIDO) ---
+                
+
+                
+                // ... (aquí siguen tus funciones existentes: getDashboardData, etc.)
+
+                // 4. LISTAS DE ITEMS (Timeline) - OPTIMIZADO CON RPC
+                // Reemplaza toda la función getItemsListGeneric con esto:
+                const getItemsListGeneric = async (email, categoryId, type, cachePrefix) => {
+                    // type debe ser 'banqueo' o 'simulacro' (sin 's' al final para tu SQL)
+                    // Tu JS enviaba 'banqueos' o 'simulacros', así que lo ajustamos:
+                    const sqlType = type.includes('banqueo') ? 'banqueo' : 'simulacro';
+
+                    return smartCall(`${cachePrefix}_${categoryId}_${email}`, async () => {
+                        try {
+                            const userId = await getUserId(email);
+
+                            // Llamamos a la función SQL #5 (get_exams_list)
+                            const response = await callRPC('get_exams_list', {
+                                p_user_id: userId,
+                                p_categoria_id: categoryId,
+                                p_tipo: sqlType
+                            });
+
+                            if (response && response.success) {
+                                // Mapeamos la respuesta SQL al formato que usa tu Frontend actualmente
+                                const list = response.data.map(item => ({
+                                    banqueoID: item.id,       // El frontend busca este campo
+                                    simulacroID: item.id,     // O este, dependiendo de la vista
+                                    titulo: item.titulo,
+                                    numeroPreguntas: item.cantidadPreguntas,
+                                    tiempoMinutos: item.tiempoMinutos,
+                                    tiempoSegundos: item.tiempoMinutos * 60, // Calculamos segundos para el timer
+                                    tieneAcceso: item.tieneAcceso,
+                                    completado: item.completado,
+                                    resultado: item.nota,     // Ej: "80%"
+                                    resultadoId: item.resultadoId
+                                }));
+
+                                const responseData = {};
+                                if (sqlType === 'banqueo') responseData.banqueos = list;
+                                else responseData.simulacros = list;
+
+                                return { success: true, data: responseData };
+                            } else {
+                                throw new Error(response?.message || 'Error al cargar lista');
+                            }
+                        } catch (e) {
+                            console.error("API List Error:", e);
+                            return { success: false, message: e.message };
+                        }
+                    });
+                };
+
+                const getBanqueos = async (p) => getItemsListGeneric(p.email, p.categoriaId, 'banqueos', 'list_banqueo');
+                const getSimulacros = async (p) => getItemsListGeneric(p.email, p.categoriaId, 'simulacros', 'list_simulacro');
+                
+                // 4.1 --- NUEVOS MÉTODOS PARA EL QUIZ RUNNER ---
+
+                // Obtener Preguntas (Función SQL #6) - ¡SEGURA! No devuelve la respuesta correcta
+                const getExamQuestions = async (email, examId, type) => {
+                    const userId = await getUserId(email);
+                    // type: 'banqueo' o 'simulacro'
+                    return await callRPC('get_exam_questions', { 
+                        p_user_id: userId, 
+                        p_exam_id: examId, 
+                        p_tipo: type 
+                    });
+                };
+
+                // Enviar Respuestas y Calificar (Función SQL #16)
+                const submitExam = async (email, examId, type, answers, cheatCount = 0) => {
+                    const userId = await getUserId(email);
+                    // answers debe ser un JSON string o array de objetos [{pregunta_id, respuesta_usuario}, ...]
+                    return await callRPC('submit_exam_results', {
+                        p_user_id: userId,
+                        p_contenido_id: examId,
+                        p_tipo: type,
+                        p_respuestas: JSON.stringify(answers),
+                        p_intentos_trampa: cheatCount
+                    });
+                };
+
+                // Obtener Revisión/Solucionario (Función SQL #8)
+                const getExamReview = async (email, examId, type) => {
+                    const userId = await getUserId(email);
+                    return await callRPC('get_exam_review', {
+                        p_user_id: userId,
+                        p_exam_id: examId,
+                        p_tipo: type
+                    });
+                };
+
+                
+                // 5. RANKING - OPTIMIZADO CON RPC
+                const getRankingDetallado = async (payload) => {
+                    return smartCall(`ranking_${payload.email}`, async () => {
+                        try {
+                            const userId = await getUserId(payload.email);
+                            
+                            // Llamamos a la función SQL #12
+                            const response = await callRPC('get_ranking_global', { p_user_id: userId });
+
+                            if (response && response.success) {
+                                return { success: true, data: response.data };
+                            } else {
+                                throw new Error(response?.message || 'Error al cargar ranking');
+                            }
+                        } catch (e) {
+                            console.error("API Ranking Error:", e);
+                            return { success: false, message: e.message };
+                        }
+                    });
+                };
+
+                // 6. DASHBOARD AFILIADOS - OPTIMIZADO CON RPC
+                const getAffiliateDashboardData = async (payload) => {
+                    return smartCall(`affiliate_${payload.userEmail}`, async () => {
+                        try {
+                            const userId = await getUserId(payload.userEmail);
+
+                            // Llamamos a la función SQL #3
+                            const response = await callRPC('get_affiliate_dashboard', { p_user_id: userId });
+
+                            // La función SQL ya devuelve { success: true, isAffiliate: ..., data: ... }
+                            // que es exactamente la estructura que tu Frontend necesita.
+                            if (response) return response;
+                            
+                            throw new Error('Error al cargar datos de afiliado');
+                        } catch (e) {
+                            console.error("API Affiliate Error:", e);
+                            return { success: false, message: e.message };
+                        }
+                    });
+                };
+
+                // 7. REGISTRO DE AFILIADO - OPTIMIZADO CON RPC
+                const registerAsAffiliate = async (payload) => {
+                    try {
+                        const userId = await getUserId(payload.userEmail);
+                        
+                        // Llamamos a la función SQL #15
+                        const response = await callRPC('register_affiliate', { 
+                            p_user_id: userId,
+                            p_yape_number: payload.yapeNumber,
+                            p_plan_id: null // Enviamos null o un ID por defecto
+                        });
+
+                        if (response && response.success) {
+                            // Invalidamos caché para que el dashboard se recargue con la vista de afiliado
+                            CacheManager.remove(`affiliate_${payload.userEmail}`);
+                            return response;
+                        }
+                        return { success: false, message: response?.message || 'Error al registrar' };
+                    } catch (e) {
+                        console.error("Register Affiliate Error:", e);
+                        return { success: false, message: "Error técnico al registrar." };
+                    }
+                };
+
+                 // 8. OBTENER DETALLE DE OFERTA (JOIN CORREGIDO)
+                const getAffiliateOfferDetails = async (payload) => {
+                    try {
+                        // Requiere FK: afiliados.user_id -> profiles.id
+                        const { data } = await supabase
+                            .from('afiliados')
+                            .select('profiles:user_id(nombres)') 
+                            .eq('codigo_referido', payload.affiliateId)
+                            .single();
+
+                        if (data && data.profiles) {
+                            return { success: true, data: { affiliateName: data.profiles.nombres, discountPercentage: 20 } };
+                        }
+                        return { success: false };
+                    } catch (e) { return { success: false }; }
+                };
+                
+                
+                // ACCIÓN: COMPLETAR LECCIÓN (Ahora real)
+                const completeLesson = async (payload) => {
+                    try {
+                        const userId = await getUserId(payload.email);
+                        
+                        // Llamamos a la función SQL #14 (complete_lesson)
+                        const response = await callRPC('complete_lesson', { 
+                            p_user_id: userId, 
+                            p_curso_id: payload.cursoId 
+                        });
+
+                        if (response && response.success) {
+                            // Importante: Borramos el caché para que al volver a entrar
+                            // se vea el check verde y los puntos actualizados
+                            CacheManager.remove(`learningPath_${payload.email}`);
+                            CacheManager.remove(`dashboard_${payload.email}`);
+                            
+                            // Si la función devolvió una insignia nueva (newBadge), podrías
+                            // retornarla aquí para mostrar un popup de celebración en el futuro
+                            return response;
+                        }
+                        return { success: false, message: response?.message };
+                    } catch (e) {
+                        console.error("Complete Lesson Error:", e);
+                        return { success: false, message: e.message };
+                    }
+                };
+
+                // ============================================================
+                // MAPEO FINAL DE FUNCIONES
+                // ============================================================
+                // Actualizamos el objeto 'call' para incluir las nuevas funciones
+                const call = async (action, payload) => {
+                    const map = {
+                        getDashboardData, getLearningPathData, 
+                        getCategoriasBanqueo, getBanqueos,
+                        getCategoriasSimulacro, getSimulacros,
+                        getRankingDetallado, getAffiliateDashboardData,
+                        registerAsAffiliate, getAffiliateOfferDetails,
+                        completeLesson,
+                        getItemsListGeneric,
+                        getExamQuestions,    // Nuevo
+                        submitExam,          // Nuevo
+                        getExamReview,
+                        getFlashcardCategories,
+                        getFlashcardDecks,
+                        // Auth handlers (ya implementados arriba pero mapeados aquí por si acaso)
+                        handleGoogleSignIn: async (p) => ({ success: true }), // Auth module lo maneja directo
+                        registerGoogleUser: async (p) => ({ success: true })
+                    };
+
+                    if (map[action]) return map[action](payload);
+                    console.warn(`Acción ${action} no encontrada en Supabase API.`);
+                    return { success: false, message: "Función no implementada" };
+                };
+
+
+
+            // ============================================================
+                // CIERRE DEL MÓDULO API
+                // ============================================================
+                return {
+                    call, // Mantenemos compatibilidad con llamadas genéricas
+                    getDashboardData,
+                    getLearningPathData,
+                    getCategoriasBanqueo,
+                    getBanqueos,
+                    getCategoriasSimulacro,
+                    getSimulacros,
+                    getRankingDetallado,
+                    getAffiliateDashboardData,
+                    registerAsAffiliate,
+                    getAffiliateOfferDetails,
+                    completeLesson,
+                    getItemsListGeneric,
+                    getExamQuestions,    // Nuevo
+                    submitExam,          // Nuevo
+                    getExamReview,
+                    getFlashcardCategories,
+                    getFlashcardDecks
+                };
+            })(); // Fin del módulo API
+
+            // =========================================================================
+            // 5. MÓDULO DE RENDERIZADO (UI Helpers)
+            // =========================================================================
+            const Renderer = (() => {
+                const showSkeletons = (container, count = 3, templateId = 'component-template-area-skeleton') => {
+                    if (!container) return;
+                    container.innerHTML = '';
+                    const template = document.getElementById(templateId);
+                    if (!template) return;
+                    const fragment = document.createDocumentFragment();
+                    for (let i = 0; i < count; i++) {
+                        fragment.appendChild(template.content.cloneNode(true));
+                    }
+                    container.appendChild(fragment);
+                };
+
+                let iconRenderScheduled = false;
+                const renderFeatherIcons = (options = { width: '1.4em', height: '1.4em' }) => {
+                    if (iconRenderScheduled || typeof feather === 'undefined') return;
+                    iconRenderScheduled = true;
+                    requestIdleCallback(() => {
+                        try {
+                            feather.replace(options);
+                        } catch (e) {
+                            console.warn("Error iconos:", e);
+                        } finally {
+                            iconRenderScheduled = false;
+                        }
+                    });
+                };
+
+                return { showSkeletons, renderFeatherIcons };
+            })();
+
+        
+            // =========================================================================
+            // 6. VISTA: INICIO (Dashboard Principal) - ACTUALIZADO CON WIDGETS
+            // =========================================================================
+            const ViewInicio = (() => {
+                let viewContainer = null;
+                let currentUser = null;
+
+                const whatsappLinks = {
+                    'SERUMS 2026 - I': 'https://chat.whatsapp.com/JjoEXe58jzBJqmQLZoqAP6',
+                    'ENAM 2025 - II': 'https://chat.whatsapp.com/KdiA0zLFS2p9ChvAnFupnm',
+                    'Residentado': 'https://chat.whatsapp.com/LsgneH6wj9jJ6N2DFllRfY'
+                };
+
+                const renderSkeletons = () => {
+                    const ids = ['last-classes-container', 'progress-container', 'plan-container', 'streak-container', 'badges-container', 'program-container'];
+                    ids.forEach(id => {
+                        const el = viewContainer?.querySelector(`#${id}`);
+                        if (el) el.innerHTML = '<div class="skeleton skeleton-title" style="width: 50%;"></div><div class="skeleton skeleton-line"></div>';
+                    });
+                };
+
+                const renderDashboard = (data) => {
+                    if (!data) return;
+                    const { gamification, lastNotification, lastClasses, program } = data;
+
+                    // Referencias a los contenedores
+                    const containers = {
+                        classes: viewContainer?.querySelector('#last-classes-container'),
+                        progress: viewContainer?.querySelector('#progress-container'),
+                        streak: viewContainer?.querySelector('#streak-container'),
+                        plan: viewContainer?.querySelector('#plan-container'),
+                        badges: viewContainer?.querySelector('#badges-container'), // Tu widget de insignias
+                        program: viewContainer?.querySelector('#program-container') // Tu nuevo widget de programa
+                    };
+
+                   
+                    // 1. Notificación (Modal) - MODO INSISTENTE
+                    const modalBody = document.getElementById('modal-body');
+                    const notificationModal = document.getElementById('notification-modal');
+                    const modalBtn = document.getElementById('whatsapp-join-link');
+                    
+
+                    // Verificamos solo si hay datos de notificación
+                    if (lastNotification?.titulo && modalBody && notificationModal) {
+
+                        // --- CAMBIO: Eliminamos la verificación de sessionStorage ---
+                        // Antes: if (shownId !== currentId) { ... }
+                        // Ahora: Se ejecuta siempre directo
+
+                        modalBody.innerHTML = `<h3>${lastNotification.titulo}</h3><p>${lastNotification.mensaje}</p>`;
+
+                        // LÓGICA DEL BOTÓN DINÁMICO
+                        if (lastNotification.actionUrl) {
+                            modalBtn.href = lastNotification.actionUrl;
+                            modalBtn.textContent = lastNotification.actionLabel || 'Ver más';
+                            modalBtn.style.display = 'inline-flex';
+                        } else {
+                            const defaultLink = whatsappLinks[currentUser.programa];
+                            if (defaultLink) {
+                                modalBtn.href = defaultLink;
+                                modalBtn.textContent = 'Únete al grupo';
+                                modalBtn.style.display = 'inline-flex';
+                            } else {
+                                modalBtn.style.display = 'none';
+                            }
+                        }
+
+                        // Mostramos el modal SIEMPRE
+                        notificationModal.classList.remove('morganoboard-hidden');
+                    }
+
+                    // 2. Últimas Clases
+                    if (containers.classes) {
+                        if (lastClasses?.length > 0) {
+                            containers.classes.innerHTML = '<h3 class="widget-title">Continuar Aprendiendo</h3><div class="class-list">' + 
+                            lastClasses.map(cls => 
+                                `<div class="class-item" onclick="window.location.href='/cursosmg/?cursoId=${encodeURIComponent(cls.cursoId)}'"><div class="class-icon"><i data-feather="play-circle"></i></div><div class="class-info"><h4>${cls.titulo}</h4><p>${cls.area}</p></div></div>`
+                            ).join('') + '</div>';
+                        } else {
+                            containers.classes.innerHTML = '<h3 class="widget-title">Continuar Aprendiendo</h3><p>¡Aún no has completado ninguna clase! <button class="sidebar-btn" onclick="window.location.hash=\'ruta\'" style="display:inline;padding:0;color:var(--verde-principal);text-decoration:underline;border:none;background:none;cursor:pointer;">Empieza ahora</button>.</p>';
+                        }
+                    }
+
+                    // 3. Gamificación (Progreso y Racha)
+                    if (gamification) {
+                        if (containers.progress) {
+                            containers.progress.innerHTML = `<h3 class="widget-title">Tu Progreso</h3><div class="progress-circle-container"><div class="progress-circle" style="background: conic-gradient(var(--verde-principal) ${gamification.progress}%, var(--borde-color) 0)"><div class="progress-value">${gamification.progress}%</div></div><p>Global</p></div>`;
+                        }
+                        if (containers.streak) {
+                            containers.streak.innerHTML = `<h3 class="widget-title">Racha</h3><div class="streak-container"><div class="streak-icon"><i data-feather="zap" style="color: var(--acento-ambar);"></i></div><div class="streak-info"><div class="days">${gamification.streak}</div><div class="label">días seguidos</div></div></div>`;
+                        }
+                        
+                        // --- AQUÍ ESTÁ TU WIDGET DE INSIGNIAS ---
+                        if (containers.badges) {
+                            let badgesHTML = '<h3 class="widget-title">Mis Insignias</h3>';
+                            if (gamification.badges?.length > 0) {
+                                badgesHTML += '<div class="badges-grid">';
+                                gamification.badges.forEach(badge => {
+                                    badgesHTML += `<div class="badge-item" title="${badge.nombre}"><img src="${badge.iconoUrl || 'https://placehold.co/40x40/f4f7f5/ccc?text=B'}" alt="${badge.nombre}" loading="lazy"></div>`;
+                                });
+                                badgesHTML += '</div>';
+                            } else {
+                                badgesHTML += '<div style="display:flex; gap:1rem; align-items:center;"><div style="background:#f0f0f0; padding:10px; border-radius:50%;"><i data-feather="award" style="color:#aaa"></i></div><p style="margin:0; font-size:0.9rem; color:var(--texto-secundario);">Completa módulos para ganar insignias.</p></div>';
+                            }
+                            containers.badges.innerHTML = badgesHTML;
+                        }
+                    }
+
+                    // 4. Plan Widget
+                        if (containers.plan) {
+                            // A. Priorizamos el plan que viene fresco de la BD (data.plan)
+                            // Si no existe, usamos el del usuario local como respaldo.
+                            const planName = data.plan || currentUser?.plan_suscripcion || 'Free';
+
+                            // B. Sincronización Automática: Si el plan cambió, actualizamos el localStorage
+                            if (currentUser && data.plan && currentUser.plan_suscripcion !== data.plan) {
+                                console.log(`Actualizando plan local de ${currentUser.plan_suscripcion} a ${data.plan}`);
+                                currentUser.plan_suscripcion = data.plan;
+                                localStorage.setItem('morganoUser', JSON.stringify(currentUser));
+                            }
+
+                            const isPro = ['pro', 'tutor', 'vip'].includes(planName.toLowerCase());
+                            const btnHTML = !isPro 
+                                ? `<a href="/precios" class="morganoboard-btn" style="margin-top: 1rem; background: var(--acento-violeta); padding: 8px 16px; font-size: 0.9rem;">¡Mejorar a PRO!</a>` 
+                                : `<p style="font-size: 0.9rem; color: var(--texto-secundario); margin-top: 1rem;">¡Plan ${planName} Activo!</p>`;
+
+                            containers.plan.innerHTML = `<h3 class="widget-title">Tu Plan</h3><div class="plan-widget-container"><div class="plan-badge plan-${planName.toLowerCase()}">${planName}</div>${btnHTML}</div>`;
+                        }
+
+                    // 5. --- NUEVO WIDGET: PROGRAMA ---
+                    if (containers.program) {
+                        const progName = program || 'General';
+                        containers.program.innerHTML = `
+                            <h3 class="widget-title">Programa Actual</h3>
+                            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; gap: 0.5rem; padding-bottom: 1rem;">
+                                <div style="width: 60px; height: 60px; background: var(--fondo-principal); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--verde-principal);">
+                                    <i data-feather="bookmark" style="width: 30px; height: 30px;"></i>
+                                </div>
+                                <div>
+                                    <h2 style="font-family: var(--font-titulos); font-size: 1.4rem; margin: 0; color: var(--texto-principal);">${progName}</h2>
+                                    <p style="font-size: 0.85rem; color: var(--texto-secundario); margin: 0;">Ciclo Académico 2025</p>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    Renderer.renderFeatherIcons();
+                };
+
+                const loadData = async () => {
+                    renderSkeletons();
+                    try {
+                        const response = await API.getDashboardData({ email: currentUser.email });
+                        if (response.success) {
+                            renderDashboard(response.data);
+                        } else {
+                            throw new Error(response.message);
+                        }
+                    } catch (error) {
+                        console.warn("Error Dashboard:", error);
+                    }
+                };
+
+                const setupWhatsappLink = () => {
+                    const btn = document.getElementById('whatsapp-join-link');
+                    if (!btn || !currentUser) return;
+                    const link = whatsappLinks[currentUser.programa];
+                    if (link) { btn.href = link; btn.style.display = 'inline-flex'; }
+                    else btn.style.display = 'none';
+                };
+
+                const load = (container, user) => {
+                    viewContainer = container;
+                    currentUser = user;
+                    const template = document.getElementById('view-template-inicio');
+                    if (!template) return;
+                    viewContainer.innerHTML = '';
+                    viewContainer.appendChild(template.content.cloneNode(true));
+                    setupWhatsappLink();
+                    loadData();
+                };
+
+                return { load };
+            })();
+    
+            // =========================================================================
+            // 7. VISTA: RUTA DE APRENDIZAJE
+            // =========================================================================
+            const ViewRuta = (() => {
+                let viewContainer = null;
+                let currentUser = null;
+                let learningPathData = {};
+
+                const renderAreaSelection = () => {
+                    const areaView = viewContainer?.querySelector('#ruta-area-selection');
+                    const pathView = viewContainer?.querySelector('#ruta-learning-path');
+                    if (!areaView || !pathView) return;
+
+                    pathView.classList.add('morganoboard-hidden');
+                    areaView.classList.remove('morganoboard-hidden');
+                    areaView.innerHTML = '';
+
+                    if (!learningPathData?.areas) {
+                        areaView.innerHTML = `<p style="color:var(--error);">No se encontraron áreas.</p>`;
+                        return;
+                    }
+
+                    const frag = document.createDocumentFragment();
+                    learningPathData.areas.forEach(area => {
+                        const card = document.createElement('div');
+                        card.className = 'area-card';
+                        card.dataset.areaName = area.nombre;
+                        card.innerHTML = `
+                            <div class="area-card-icon"><i data-feather="layers"></i></div>
+                            <div class="area-card-info"><h3>${area.nombre}</h3><p>${area.descripcion}</p></div>`;
+                        frag.appendChild(card);
+                    });
+                    areaView.appendChild(frag);
+                    Renderer.renderFeatherIcons();
+                };
+
+                const renderTimeline = (areaName) => {
+                    const lessons = learningPathData.cursosPorArea?.[areaName];
+                    if (!lessons) return;
+
+                    const areaView = viewContainer?.querySelector('#ruta-area-selection');
+                    const pathView = viewContainer?.querySelector('#ruta-learning-path');
+                    areaView.classList.add('morganoboard-hidden');
+                    pathView.classList.remove('morganoboard-hidden');
+
+                    pathView.innerHTML = `<button class="back-button" data-action="back-to-areas"><i data-feather="arrow-left"></i> Volver</button><h1>${areaName}</h1>`;
+
+                    const template = document.getElementById('component-template-timeline-item');
+                    if (!template) return;
+
+                    const frag = document.createDocumentFragment();
+                    lessons.forEach(lesson => {
+                        const clone = template.content.cloneNode(true);
+                        const item = clone.querySelector('.timeline-item');
+                        item.className = `timeline-item timeline-item--${lesson.status}`;
+
+                        clone.querySelector('.timeline-content__title').textContent = lesson.titulo;
+                        clone.querySelector('.timeline-content__description').textContent = lesson.descripcion;
+
+                        const iconMap = { completed: 'check-circle', unlocked: 'play-circle', locked: 'lock' };
+                        clone.querySelector('.timeline-icon').innerHTML = `<i data-feather="${iconMap[lesson.status]}"></i>`;
+
+                        let btnHTML = '';
+                        if (lesson.status === 'locked') {
+                            btnHTML = `<button class="morganoboard-btn" style="background:var(--acento-violeta);" onclick="window.location.href='/precios'">Exclusivo para Grupo Killer. Clic para acceder</button>`;
+                        } else {
+                            const label = lesson.status === 'completed' ? 'Repasar' : 'Empezar';
+                            const btnClass = lesson.status === 'completed' ? 'btn-secondary' : '';
+                            btnHTML = `<button class="morganoboard-btn ${btnClass}" data-cursoid="${lesson.cursoId}">${label}</button>`;
+                        }
+                        clone.querySelector('.timeline-button-container').innerHTML = btnHTML;
+                        frag.appendChild(clone);
+                    });
+                    pathView.appendChild(frag);
+                    Renderer.renderFeatherIcons();
+                };
+
+                const handleClick = (e) => {
+                    const areaCard = e.target.closest('.area-card');
+                    const backBtn = e.target.closest('[data-action="back-to-areas"]');
+                    const lessonBtn = e.target.closest('[data-cursoid]');
+
+                    if (areaCard) renderTimeline(areaCard.dataset.areaName);
+                    if (backBtn) renderAreaSelection();
+                    if (lessonBtn) {
+                        const id = lessonBtn.dataset.cursoid;
+                        if (!lessonBtn.classList.contains('btn-secondary')) {
+                            // Marcar completado (optimista) y limpiar caché
+                            API.completeLesson({ email: currentUser.email, cursoId: id }); 
+                            CacheManager.remove(`learningPath_${currentUser.email}`);
+                        }
+                        window.location.href = `/cursosmg/?cursoId=${encodeURIComponent(id)}`;
+                    }
+                };
+
+                const load = async (container, user) => {
+                    viewContainer = container;
+                    currentUser = user;
+                    const tpl = document.getElementById('view-template-ruta');
+                    if (!tpl) return;
+                    container.innerHTML = '';
+                    container.appendChild(tpl.content.cloneNode(true));
+                    container.addEventListener('click', handleClick);
+
+                    const areaView = container.querySelector('#ruta-area-selection');
+                    Renderer.showSkeletons(areaView, 4);
+
+                    const res = await API.getLearningPathData({ email: user.email });
+                    if (res.success) {
+                        learningPathData = res.data;
+                        renderAreaSelection();
+                    } else {
+                        areaView.innerHTML = `<p class="error-msg">${res.message}</p>`;
+                    }
+                };
+                return { load };
+            })();
+
+            // =========================================================================
+            // 8. VISTA: BANQUEOS Y SIMULACROS (Lógica Compartida)
+            // =========================================================================
+            const ViewGenericList = (type) => { // type: 'banqueos' | 'simulacros'
+                let viewContainer = null, currentUser = null, allCategories = {};
+                const isBanqueo = type === 'banqueos';
+
+                const groupByArea = (list) => list.reduce((acc, item) => {
+                    const area = item.areaAcademica || 'General';
+                    if (!acc[area]) acc[area] = [];
+                    acc[area].push(item);
+                    return acc;
+                }, {});
+
+                const renderAreas = () => {
+                    const areasView = viewContainer.querySelector(`#${type}-areas-view`);
+                    const catsView = viewContainer.querySelector(`#${type}-categories-view`);
+                    const listView = viewContainer.querySelector(`#${type}-${isBanqueo ? 'timeline' : 'list'}-view`);
+
+                    catsView.classList.add('morganoboard-hidden');
+                    listView.classList.add('morganoboard-hidden');
+                    areasView.classList.remove('morganoboard-hidden');
+                    areasView.innerHTML = '';
+
+                    if (Object.keys(allCategories).length === 0) {
+                        areasView.innerHTML = `<p>No hay contenido disponible.</p>`;
+                        return;
+                    }
+
+                    Object.keys(allCategories).forEach(area => {
+                        const card = document.createElement('div');
+                        card.className = 'area-card';
+                        card.dataset.areaName = area;
+                        card.innerHTML = `<div class="area-card-icon"><i data-feather="layers"></i></div><div class="area-card-info"><h3>${area}</h3><p>Ver categorías</p></div>`;
+                        areasView.appendChild(card);
+                    });
+                    Renderer.renderFeatherIcons();
+                };
+
+                const renderCategories = (area) => {
+                    const view = viewContainer.querySelector(`#${type}-categories-view`);
+                    viewContainer.querySelector(`#${type}-areas-view`).classList.add('morganoboard-hidden');
+                    view.classList.remove('morganoboard-hidden');
+
+                    view.innerHTML = `<button class="back-button" data-action="back-to-areas"><i data-feather="arrow-left"></i> Volver</button><h1>${area}</h1>`;
+
+                    allCategories[area].forEach(cat => {
+                        const div = document.createElement('div');
+                        div.className = 'area-card';
+                        div.innerHTML = `
+                            <div class="area-card-icon"><i data-feather="${isBanqueo ? 'target' : 'edit-3'}"></i></div>
+                            <div class="category-card-content">
+                                <div class="area-card-info">
+                                    <div style="display:flex;justify-content:space-between;"><h3>${cat.titulo}</h3><span>${cat.progreso}%</span></div>
+                                    <div class="progress-bar-container"><div class="progress-bar" style="width:${cat.progreso}%"></div></div>
+                                </div>
+                                <button class="morganoboard-btn" data-catid="${cat.categoriaId}" data-area="${area}">Ver Contenido</button>
+                            </div>`;
+                        view.appendChild(div);
+                    });
+                    Renderer.renderFeatherIcons();
+                };
+
+                const renderList = async (catId, area) => {
+                    // Encontrar el objeto categoría correcto usando el ID
+                    const category = allCategories[area].find(c => String(c.categoriaId) === String(catId));
+                    if (!category) return;
+
+                    const listView = viewContainer.querySelector(`#${type}-${isBanqueo ? 'timeline' : 'list'}-view`);
+                    viewContainer.querySelector(`#${type}-categories-view`).classList.add('morganoboard-hidden');
+                    listView.classList.remove('morganoboard-hidden');
+
+                    listView.innerHTML = `<button class="back-button" data-action="back-to-cats" data-area="${area}"><i data-feather="arrow-left"></i> Volver</button><h1>${category.titulo}</h1><div id="${type}-loader"></div>`;
+
+                    const loader = listView.querySelector(`#${type}-loader`);
+                    Renderer.showSkeletons(loader, 3, isBanqueo ? 'component-template-timeline-item' : 'component-template-simulacro-item');
+
+                    // LLAMADA API
+                    const apiFunc = isBanqueo ? API.getBanqueos : API.getSimulacros;
+                    const res = await apiFunc({ email: currentUser.email, categoriaId: category.categoriaId }); // categoriaId aquí es el nombre del area según nuestro fix del bloque 3
+
+                    loader.innerHTML = '';
+                    if (res.success && (isBanqueo ? res.data.banqueos : res.data.simulacros)) {
+                        const items = isBanqueo ? res.data.banqueos : res.data.simulacros;
+                        if (items.length === 0) loader.innerHTML = '<p>No hay items.</p>';
+
+                        const tplId = isBanqueo ? 'component-template-timeline-item' : 'component-template-simulacro-item';
+                        const tpl = document.getElementById(tplId);
+
+                        items.forEach(item => {
+                            const clone = tpl.content.cloneNode(true);
+                            // Lógica de renderizado específica (simplificada para brevedad)
+                            const title = clone.querySelector(isBanqueo ? '.timeline-content__title' : '.simulacro-list-item__title');
+                            if(title) title.textContent = item.titulo;
+
+                            if (!isBanqueo) { 
+                                // Solo para simulacros (o ambos si usas la misma estructura)
+                                const metaPreguntas = clone.querySelector('.meta-preguntas');
+                                const metaTiempo = clone.querySelector('.meta-tiempo');
+
+                                if (metaPreguntas) metaPreguntas.textContent = `${item.numeroPreguntas} preguntas`;
+                                if (metaTiempo) metaTiempo.textContent = `${item.tiempoMinutos} min`;
+                            } else {
+                                // Opcional: Si quieres mostrarlo también en Banqueos (Timeline)
+                                // Tendrías que agregar un elemento <p> o <span> en tu template de timeline
+                                const desc = clone.querySelector('.timeline-content__description');
+                                if (desc) desc.textContent = `${item.numeroPreguntas} preguntas • ${item.tiempoMinutos} min`;
+                            }
+                            
+                            // Botones
+                            const btnContainer = clone.querySelector(isBanqueo ? '.timeline-button-container' : '.simulacro-button-container');
+                            let btnHTML = '';
+
+                            // URLs de redirección
+                            const quizUrl = isBanqueo ? '/quizbanqueo' : '/quizsimulacro';
+                            const reviewUrl = isBanqueo ? '/morganoboard/repaso' : '/reviewSimulacro';
+                            const idParam = isBanqueo ? `banqueoId=${item.banqueoID}` : `simulacroId=${item.simulacroID}`;
+
+                            if (item.completado) {
+                                 btnHTML = `<button class="morganoboard-btn btn-secondary" onclick="window.location.href='${reviewUrl}?${isBanqueo ? 'resultadoId' : 'simulacroId'}=${item.resultadoId}'">Revisar (${item.resultado || '-'})</button>`;
+                            } else if (item.tieneAcceso) {
+                                 btnHTML = `<button class="morganoboard-btn" onclick="window.location.href='${quizUrl}?${idParam}&tiempoSegundos=${item.tiempoSegundos}'">Iniciar</button>`;
+                            } else {
+                                 btnHTML = `<button class="morganoboard-btn" style="background:var(--acento-violeta)" onclick="window.location.href='/precios'">Premium</button>`;
+                            }
+
+                            if(btnContainer) btnContainer.innerHTML = btnHTML;
+
+                            // Iconos y Clases
+                            const rootEl = clone.querySelector(isBanqueo ? '.timeline-item' : '.simulacro-list-item');
+                            if (item.completado) rootEl.classList.add(isBanqueo ? 'timeline-item--completed' : 'simulacro-list-item--completed');
+                            else if (!item.tieneAcceso) rootEl.classList.add(isBanqueo ? 'timeline-item--locked' : 'simulacro-list-item--locked');
+
+                            loader.appendChild(clone);
+                        });
+                        Renderer.renderFeatherIcons();
+                    } else {
+                        loader.innerHTML = `<p class="error">${res.message || 'Error al cargar'}</p>`;
+                    }
+                };
+
+                const handleClick = (e) => {
+                    const areaCard = e.target.closest('.area-card[data-area-name]');
+                    const catBtn = e.target.closest('[data-catid]');
+                    const backAreas = e.target.closest('[data-action="back-to-areas"]');
+                    const backCats = e.target.closest('[data-action="back-to-cats"]');
+
+                    if (areaCard) renderCategories(areaCard.dataset.areaName);
+                    if (catBtn) renderList(catBtn.dataset.catid, catBtn.dataset.area);
+                    if (backAreas) renderAreas();
+                    if (backCats) renderCategories(backCats.dataset.area);
+                };
+
+                const load = async (container, user) => {
+                    viewContainer = container;
+                    currentUser = user;
+                    container.innerHTML = '';
+                    const tpl = document.getElementById(`view-template-${type}`);
+                    if (!tpl) return;
+                    container.appendChild(tpl.content.cloneNode(true));
+                    container.addEventListener('click', handleClick);
+
+                    Renderer.showSkeletons(container.querySelector(`#${type}-areas-view`), 4);
+
+                    const apiFunc = isBanqueo ? API.getCategoriasBanqueo : API.getCategoriasSimulacro;
+                    const res = await apiFunc({ email: user.email, programa: user.programa });
+
+                    if (res.success) {
+                        // Agrupar las categorías (que vienen planas) por área
+                        allCategories = listToAreaMap(res.data.categorias);
+                        renderAreas();
+                    }
+                };
+
+                // Helper para transformar lista plana a mapa por áreas
+                const listToAreaMap = (list) => list.reduce((acc, item) => {
+                    const area = item.areaAcademica || 'General';
+                    if (!acc[area]) acc[area] = [];
+                    acc[area].push(item);
+                    return acc;
+                }, {});
+
+                return { load };
+            };
+
+            const ViewBanqueos = ViewGenericList('banqueos');
+            const ViewSimulacros = ViewGenericList('simulacros');
+    
+        
+        
+            // =========================================================================
+            // 8.1. VISTA: Flashcards
+            // =========================================================================
+        
+            
+            // --- NUEVO MÓDULO: LÓGICA DE VISTA FLASHCARDS (CORREGIDO) ---
+            // =========================================================================
+            // 8.1. VISTA: Flashcards (Arquitectura clonada de Banqueos)
+            // =========================================================================
+            // =========================================================================
+            // 8.1. VISTA: Flashcards (CON LOGS DE DEPURACIÓN)
+            // =========================================================================
+            const ViewFlashcards = (() => {
+                let viewContainer = null, currentUser = null, allCategories = {};
+
+                // Helper para agrupar por Área
+                const groupCatsByArea = (list) => list.reduce((acc, c) => {
+                    const area = c.areaAcademica || 'General';
+                    if (!acc[area]) acc[area] = [];
+                    acc[area].push(c);
+                    return acc;
+                }, {});
+
+                // 1. Renderizar Áreas
+                const renderAreas = () => {
+                    console.log('[ViewFlashcards] Ejecutando renderAreas()...');
+                    console.log('[ViewFlashcards] Areas disponibles:', Object.keys(allCategories));
+
+                    const areasView = viewContainer.querySelector('#fc-areas-view');
+                    const catsView = viewContainer.querySelector('#fc-categories-view');
+                    const decksView = viewContainer.querySelector('#fc-decks-view');
+
+                    catsView.classList.add('morganoboard-hidden');
+                    decksView.classList.add('morganoboard-hidden');
+                    areasView.classList.remove('morganoboard-hidden');
+                    
+                    areasView.innerHTML = '';
+
+                    if (Object.keys(allCategories).length === 0) {
+                        console.warn('[ViewFlashcards] No hay áreas para mostrar.');
+                        areasView.innerHTML = '<p style="text-align:center; margin-top:2rem;">No hay contenido disponible (Objeto vacío).</p>';
+                        return;
+                    }
+
+                    Object.keys(allCategories).forEach(area => {
+                        const div = document.createElement('div');
+                        div.className = 'area-card';
+                        div.dataset.action = 'open-area';
+                        div.dataset.area = area;
+                        
+                        div.innerHTML = `
+                            <div class="area-card-icon"><i data-feather="layers"></i></div>
+                            <div class="area-card-info">
+                                <h3>${area}</h3>
+                                <p>Explorar categorías</p>
+                            </div>
+                            <i data-feather="chevron-right" style="color:var(--texto-secundario)"></i>
+                        `;
+                        areasView.appendChild(div);
+                    });
+                    Renderer.renderFeatherIcons();
+                };
+
+                // 2. Renderizar Categorías
+                const renderCategories = (area) => {
+                    console.log(`[ViewFlashcards] Abriendo área: ${area}`);
+                    const areasView = viewContainer.querySelector('#fc-areas-view');
+                    const catsView = viewContainer.querySelector('#fc-categories-view');
+                    
+                    areasView.classList.add('morganoboard-hidden');
+                    catsView.classList.remove('morganoboard-hidden');
+
+                    catsView.innerHTML = `
+                        <button class="back-button" data-action="back-to-areas"><i data-feather="arrow-left"></i> Volver</button>
+                        <h1>${area}</h1>
+                        <div id="fc-cat-list"></div>
+                    `;
+
+                    const listDiv = catsView.querySelector('#fc-cat-list');
+
+                    if (!allCategories[area]) {
+                        console.error(`[ViewFlashcards] Error: No existen datos para el área "${area}"`);
+                        return;
+                    }
+
+                    allCategories[area].forEach(cat => {
+                        const div = document.createElement('div');
+                        div.className = 'area-card';
+                        div.innerHTML = `
+                            <div class="area-card-icon"><i data-feather="zap"></i></div>
+                            <div class="category-card-content">
+                                <div class="area-card-info">
+                                    <h3>${cat.titulo}</h3>
+                                    <p>${cat.descripcion || 'Mejora tu retención'}</p>
+                                </div>
+                                <button class="morganoboard-btn" data-action="open-decks" data-catid="${cat.categoriaId}" data-area="${area}">Ver Mazos</button>
+                            </div>`;
+                        listDiv.appendChild(div);
+                    });
+                    Renderer.renderFeatherIcons();
+                };
+
+                // 3. Renderizar Mazos (Decks)
+                
+                const renderDecks = async (catId, area) => {
+                    console.log(`[ViewFlashcards] Solicitando mazos para Categoría ID: ${catId}`);
+
+                    // Gestión de Vistas
+                    const catsView = viewContainer.querySelector('#fc-categories-view');
+                    const decksView = viewContainer.querySelector('#fc-decks-view');
+                    catsView.classList.add('morganoboard-hidden');
+                    decksView.classList.remove('morganoboard-hidden');
+
+                    // Título dinámico
+                    const catObj = allCategories[area]?.find(c => String(c.categoriaId) === String(catId));
+                    const catTitle = catObj ? catObj.titulo : 'Mazos';
+
+                    // HTML Base
+                    decksView.innerHTML = `
+                        <button class="back-button" data-action="back-to-cats" data-area="${area}"><i data-feather="arrow-left"></i> Volver</button>
+                        <h1>${catTitle}</h1>
+                        <div id="fc-deck-list"></div>
+                    `;
+
+                    const list = decksView.querySelector('#fc-deck-list');
+                    Renderer.showSkeletons(list, 3, 'component-template-timeline-item');
+
+                    try {
+                        // Llamada a API
+                        const res = await API.getFlashcardDecks({ email: currentUser.email, catId: catId });
+                        console.log('[ViewFlashcards] Respuesta API Mazos:', res);
+
+                        list.innerHTML = '';
+
+                        // === CORRECCIÓN DE RAÍZ ===
+                        // API.callRPC ya devolvió el contenido de 'data'.
+                        // Por lo tanto, 'res' TIENE la propiedad 'decks' directamente.
+                        // No existe res.data.
+
+                        if (res.success && res.decks && res.decks.length > 0) {
+
+                            res.decks.forEach(deck => {
+                                const isLocked = !deck.tieneAcceso;
+                                const btnText = isLocked ? `Plan ${deck.planRequerido}` : (deck.dueCount > 0 ? `Estudiar (${deck.dueCount})` : 'Repaso Extra');
+                                const btnClass = isLocked ? 'timeline-btn--disabled' : 'timeline-btn--primary';
+                                const icon = isLocked ? 'lock' : 'zap';
+
+                                const el = document.createElement('div');
+                                el.className = `timeline-item ${isLocked ? 'timeline-item--locked' : 'timeline-item--unlocked'}`;
+
+                                el.innerHTML = `
+                                    <div class="timeline-connector"></div>
+                                    <div class="timeline-icon"><i data-feather="${icon}"></i></div>
+                                    <div class="timeline-content">
+                                        <h3 class="timeline-content__title">${deck.titulo}</h3>
+                                        <p class="timeline-content__description">${deck.totalTarjetas} tarjetas • ~${deck.tiempoEstimado} min</p>
+                                        <div class="timeline-button-container">
+                                            <button class="timeline-btn ${btnClass}" 
+                                                ${isLocked ? 'disabled' : ''} 
+                                                data-action="start-deck" 
+                                                data-deckid="${deck.id}" 
+                                                data-title="${deck.titulo}">
+                                                ${btnText}
+                                            </button>
+                                        </div>
+                                    </div>`;
+                                list.appendChild(el);
+                            });
+
+                        } else { 
+                            // Manejo limpio de array vacío
+                            list.innerHTML = '<p>No hay mazos disponibles en esta categoría.</p>'; 
+                        }
+
+                    } catch (err) {
+                        console.error('[ViewFlashcards] Error crítico:', err);
+                        list.innerHTML = '<p style="color:red">Error al cargar contenido.</p>';
+                    }
+
+                    Renderer.renderFeatherIcons();
+                };
+
+                // 4. Manejador Central
+                const handleClick = (e) => {
+                    // Log para ver dónde hace click el usuario
+                    // console.log('[ViewFlashcards] Click en:', e.target); 
+
+                    const openArea = e.target.closest('[data-action="open-area"]');
+                    const openDecks = e.target.closest('[data-action="open-decks"]');
+                    const backToAreas = e.target.closest('[data-action="back-to-areas"]');
+                    const backToCats = e.target.closest('[data-action="back-to-cats"]');
+                    const startDeck = e.target.closest('[data-action="start-deck"]');
+
+                    if (openArea) renderCategories(openArea.dataset.area);
+                    if (openDecks) renderDecks(openDecks.dataset.catid, openDecks.dataset.area);
+                    if (backToAreas) renderAreas();
+                    if (backToCats) renderCategories(backToCats.dataset.area);
+
+                    if (startDeck && !startDeck.disabled) {
+                        const deckId = startDeck.dataset.deckid;
+                        const title = startDeck.dataset.title;
+                        window.open(`flashcards?deckId=${deckId}&title=${encodeURIComponent(title)}`, '_blank');
+                    }
+                };
+
+                const load = async (container, user) => {
+                    console.log('[ViewFlashcards] Iniciando carga del módulo...');
+                    
+                    viewContainer = container;
+                    currentUser = user;
+                    
+                    container.innerHTML = '';
+                    const tpl = document.getElementById('view-template-flashcards');
+                    container.appendChild(tpl.content.cloneNode(true));
+
+                    container.addEventListener('click', handleClick);
+
+                    const areaView = container.querySelector('#fc-areas-view');
+                    Renderer.showSkeletons(areaView, 3);
+
+                    try {
+                        const res = await API.getFlashcardCategories({ email: user.email });
+                        console.log('[ViewFlashcards] Respuesta API Categorías:', res);
+
+                        // === LÓGICA LIMPIA ===
+                        // Ya sabemos que API.callRPC devuelve el interior de 'data'.
+                        // Por lo tanto, 'res' contiene 'categorias' directamente.
+                        
+                        if(res.success && res.categorias) {
+                            
+                            const listaCategorias = res.categorias;
+                            console.log('[ViewFlashcards] Lista procesada:', listaCategorias);
+
+                            if (listaCategorias.length > 0) {
+                                allCategories = groupCatsByArea(listaCategorias);
+                                renderAreas();
+                            } else {
+                                areaView.innerHTML = '<p style="text-align:center; margin-top:2rem;">No hay categorías disponibles.</p>';
+                            }
+                        } else {
+                            // Si success es false o no viene el array de categorias
+                            areaView.innerHTML = `<p class="error">${res.message || 'Error al obtener datos.'}</p>`;
+                        }
+                    } catch (e) {
+                        console.error('[ViewFlashcards] Error crítico:', e);
+                        areaView.innerHTML = '<p class="error">Error inesperado al cargar módulo.</p>';
+                    }
+                };
+
+                return { load };
+            })();
+
+
+            // =========================================================================
+            // 9. VISTA: RANKING
+            // =========================================================================
+            const ViewRanking = (() => {
+                let viewContainer = null, rankingChart = null;
+
+                const buildChart = (stats) => {
+                    if (typeof Chart === 'undefined') return;
+                    const ctx = document.getElementById('breakdown-chart');
+                    if (!ctx) return;
+
+                    if (rankingChart) rankingChart.destroy();
+
+                    const breakdown = stats.breakdown || { 'General': stats.points };
+                    const colors = ['#20807C', '#48E5C2', '#FFAA00'];
+
+                    rankingChart = new Chart(ctx.getContext('2d'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: Object.keys(breakdown),
+                            datasets: [{ data: Object.values(breakdown), backgroundColor: colors, borderWidth: 0 }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false } }, cutout: '75%' }
+                    });
+                };
+
+                const render = (data) => {
+                    const statsContainer = viewContainer.querySelector('#user-stats-container');
+                    const listContainer = viewContainer.querySelector('#ranking-list-container');
+                    const { currentUser, ranking } = data;
+
+                    // Stats Personales
+                    statsContainer.innerHTML = `
+                        <div class="user-stats-grid">
+                            <div class="stat-card"><h3 class="stat-card__title">Ranking</h3><p class="stat-card__value">#${currentUser.rank}</p></div>
+                            <div class="stat-card"><h3 class="stat-card__title">Puntos</h3><p class="stat-card__value">${currentUser.points}</p></div>
+                            <div class="stat-card stat-card--chart">
+                                <div class="chart-container" style="height:120px;width:120px;margin:0 auto;"><canvas id="breakdown-chart"></canvas></div>
+                            </div>
+                        </div>`;
+
+                    // Tabla Ranking
+                    const rows = ranking.map(u => `
+                        <tr class="${u.isCurrentUser ? 'current-user-row' : ''}">
+                            <td class="rank-cell">${u.rank}</td>
+                            <td class="user-cell"><div class="user-initial-cell">${u.name.charAt(0)}</div><span>${u.name}</span></td>
+                            <td class="points-cell">${u.points}</td>
+                        </tr>`).join('');
+
+                    listContainer.innerHTML = `<table class="ranking-table"><thead><tr><th>Pos</th><th>Usuario</th><th>Pts</th></tr></thead><tbody>${rows}</tbody></table>`;
+
+                    buildChart(currentUser);
+                };
+
+                const load = async (container, user) => {
+                    viewContainer = container;
+                    const tpl = document.getElementById('view-template-ranking');
+                    if (!tpl) return;
+                    container.innerHTML = '';
+                    container.appendChild(tpl.content.cloneNode(true));
+
+                    const res = await API.getRankingDetallado({ email: user.email });
+                    if (res.success) render(res.data);
+                };
+
+                return { load };
+            })();
+
+            // =========================================================================
+            // 10. VISTA: AFILIADOS
+            // =========================================================================
+            const ViewAfiliados = (() => {
+                let viewContainer = null, currentUser = null;
+
+                const renderDashboard = (data) => {
+                    const container = viewContainer.querySelector('#affiliate-dashboard-view');
+                    container.style.display = 'grid';
+
+                    // Enlace
+                    container.querySelector('#aff-link').value = data.enlaceAfiliado;
+
+                    // Stats Cards
+                    const stats = data.estadisticasGenerales;
+                    container.querySelector('#stat-pending').textContent = `S/ ${stats.saldoPendiente}`;
+                    container.querySelector('#stat-paid').textContent = `S/ ${stats.totalGanado}`;
+                    container.querySelector('#stat-referrals').textContent = stats.totalReferidos;
+
+                    // Eventos Copiar
+                    const feedback = container.querySelector('#copy-link-feedback');
+                    container.querySelector('#copy-aff-link-btn').onclick = () => {
+                        navigator.clipboard.writeText(data.enlaceAfiliado);
+                        feedback.textContent = '¡Copiado!';
+                        setTimeout(() => feedback.textContent = '', 2000);
+                    };
+
+                    // Tabla Referidos
+                    const tbody = container.querySelector('#referrals-table tbody');
+                    tbody.innerHTML = data.referidosDetallados.length ? data.referidosDetallados.map(r => 
+                        `<tr><td>${r.referredName}</td><td>${r.date}</td><td style="color:var(--verde-principal)">S/ ${r.commission}</td><td>${r.planReferido}</td></tr>`
+                    ).join('') : '<tr><td colspan="4" style="text-align:center;padding:1rem;">Sin referidos aún.</td></tr>';
+                };
+
+                const handleRegister = async (e) => {
+                    e.preventDefault();
+                    const btn = e.target.querySelector('button');
+                    const msg = viewContainer.querySelector('#aff-register-message');
+                    const yape = viewContainer.querySelector('#aff-yape').value;
+
+                    btn.disabled = true;
+                    msg.textContent = 'Registrando...';
+
+                    const res = await API.registerAsAffiliate({ userEmail: currentUser.email, yapeNumber: yape });
+                    if (res.success) {
+                        msg.textContent = '¡Éxito!';
+                        load(viewContainer, currentUser); // Recargar vista
+                    } else {
+                        msg.textContent = res.message;
+                        btn.disabled = false;
+                    }
+                };
+
+                const load = async (container, user) => {
+                    viewContainer = container;
+                    currentUser = user;
+                    const tpl = document.getElementById('view-template-afiliados');
+                    if (!tpl) return;
+                    container.innerHTML = tpl.innerHTML;
+
+                    // Ocultar todo inicial
+                    ['#affiliate-upsell-view', '#affiliate-register-view', '#affiliate-dashboard-view']
+                        .forEach(id => container.querySelector(id).style.display = 'none');
+
+                    // Verificar Plan (Upsell si es Free)
+                    // Ajusta esta lógica según los nombres reales de tus planes en Supabase
+                    if (!user.plan_suscripcion || user.plan_suscripcion.toLowerCase() === 'free') {
+                        container.querySelector('#affiliate-upsell-view').style.display = 'block';
+                        return;
+                    }
+
+                    Renderer.showSkeletons(container, 1, 'view-template-afiliados-skeleton');
+
+                    const res = await API.getAffiliateDashboardData({ userEmail: user.email });
+
+                    // Restaurar HTML base
+                    container.innerHTML = tpl.innerHTML;
+                    ['#affiliate-upsell-view', '#affiliate-register-view', '#affiliate-dashboard-view']
+                        .forEach(id => container.querySelector(id).style.display = 'none');
+
+                    if (res.success) {
+                        if (res.isAffiliate) {
+                            renderDashboard(res.data);
+                        } else {
+                            const regView = container.querySelector('#affiliate-register-view');
+                            regView.style.display = 'block';
+                            regView.querySelector('form').addEventListener('submit', handleRegister);
+                        }
+                    } else {
+                        container.innerHTML = `<p class="error">${res.message}</p>`;
+                    }
+                    Renderer.renderFeatherIcons();
+                };
+
+                return { load };
+            })();
+
+            
+        
+        
+            // =========================================================================
+            // 11. APP PRINCIPAL (Orquestador) - CORREGIDO
+            // =========================================================================
+            const App = (() => {
+
+                let currentUser = null;
+
+                // Movemos la definición del DOM dentro de init/login o usamos getters
+                // para asegurar que los elementos existen si el script carga antes.
+                const getDOM = () => ({
+                    viewContainer: document.getElementById('view-container'),
+                    viewTitle: document.getElementById('view-title'),
+                    // Seleccionamos todos los botones de navegación
+                    navLinks: document.querySelectorAll('.sidebar-btn[data-view]'), 
+                    userName: document.getElementById('board-user-name'),
+                    userInitial: document.getElementById('board-user-initial'),
+                    mobileNav: document.getElementById('mobile-nav')
+                });
+
+                const routes = {
+                    'inicio': { title: 'Bienvenido', module: ViewInicio },
+                    'ruta': { title: 'Ruta de Aprendizaje', module: ViewRuta },
+                    'banqueos': { title: 'Banqueos', module: ViewBanqueos },
+                    'flashcards': { title: 'Flashcards', module: ViewFlashcards }, // <--- MÓDULO CONECTADO
+                    'simulacros': { title: 'Simulacros', module: ViewSimulacros },
+                    'ranking': { title: 'Ranking', module: ViewRanking },
+                    'afiliados': { title: 'Programa de Afiliados', module: ViewAfiliados },
+                    //'notificaciones': { title: 'Notificaciones', module: ViewInicio }
+                };
+
+                const navigateTo = (viewId) => {
+                    const DOM = getDOM();
+                    const route = routes[viewId] || routes['inicio'];
+
+                    // 1. UI Updates (Clase activa en botones)
+                    if (DOM.navLinks) {
+                        DOM.navLinks.forEach(l => {
+                            // Comparamos el data-view del botón con la vista actual
+                            const isActive = l.dataset.view === viewId;
+                            l.classList.toggle('active', isActive);
+                        });
+                    }
+
+                    if (DOM.viewTitle) DOM.viewTitle.textContent = route.title;
+
+                    // 2. Cargar Módulo
+                    if (route.module) {
+                        // Limpiamos contenedor antes de cargar para evitar conflictos visuales
+                        DOM.viewContainer.innerHTML = '<div class="skeleton-line"></div>'; 
+                        route.module.load(DOM.viewContainer, currentUser);
+                    }
+                };
+
+                const setupNavigationEvents = () => {
+                    const DOM = getDOM();
+                    if (!DOM.navLinks) return;
+
+                    DOM.navLinks.forEach(btn => {
+                        // ESTA ES LA PARTE QUE FALTABA:
+                        btn.addEventListener('click', (e) => {
+                            e.preventDefault(); // Evitar comportamiento default
+                            const view = btn.dataset.view;
+                            // Cambiamos el Hash, esto disparará el router automáticamente
+                            window.location.hash = view;
+                        });
+                    });
+                };
+
+                const login = (userData) => {
+                    currentUser = userData;
+                    localStorage.setItem('morganoUser', JSON.stringify(userData));
+                    const DOM = getDOM();
+
+                    // UI Inicial
+                    Auth.showView('dashboard');
+
+                    if (DOM.userName) DOM.userName.textContent = userData.nombres?.split(' ')[0] || 'Doc';
+                    if (DOM.userInitial) DOM.userInitial.textContent = (userData.nombres || 'U').charAt(0);
+                    if (DOM.mobileNav) DOM.mobileNav.classList.remove('morganoboard-hidden');
+
+                    // Activamos los botones del menú
+                    setupNavigationEvents();
+
+                    // Router: Detectar cambio de URL (Hash)
+                    const hash = window.location.hash.slice(1) || 'inicio';
+                    navigateTo(hash);
+
+                    // Escuchar cambios en la URL (para que funcione el botón "atrás" del navegador)
+                    window.onhashchange = () => navigateTo(window.location.hash.slice(1));
+                };
+
+                const init = () => {
+                    
+                    // =========================================================
+                    // 1. LÓGICA DEL MODAL (NUEVO)
+                    // =========================================================
+                    const modal = document.getElementById('notification-modal');
+                    const closeBtn = document.getElementById('modal-close-btn');
+
+                    if (modal && closeBtn) {
+                        // Cierra al dar clic en la X
+                        closeBtn.addEventListener('click', () => {
+                            modal.classList.add('morganoboard-hidden');
+                        });
+                        
+                        // Cierra al dar clic en el fondo oscuro (opcional pero recomendado)
+                        modal.addEventListener('click', (e) => {
+                            if (e.target === modal) {
+                                modal.classList.add('morganoboard-hidden');
+                            }
+                        });
+                    }
+                    // --- FUNCIÓN DE RECARGA (NUEVA) ---
+                    const checkRefreshTrigger = () => {
+                        console.log("Revisando si hay actualizaciones pendientes...");
+                        const trigger = localStorage.getItem('refresh_trigger');
+                        
+                        if (trigger) {
+                            console.log(`BANDERA ENCONTRADA: "${trigger}". Iniciando limpieza de caché.`);
+                            
+                            // 1. Identificar qué limpiar
+                            const cacheKey = `list_${trigger.slice(0, -1)}`; // quita la 's'
+                            console.log(`Invalidando claves de caché que empiecen con: ${cacheKey}`);
+                            
+                            // 2. Limpiar caché
+                            CacheManager.invalidate(cacheKey);
+                            
+                            // 3. Limpiar bandera
+                            localStorage.removeItem('refresh_trigger');
+                            console.log("Bandera eliminada del localStorage.");
+
+                            // 4. Forzar recarga de vista si estamos en ella
+                            const currentHash = window.location.hash.replace('#', '');
+                            console.log(`Vista actual: ${currentHash} | Vista a recargar: ${trigger}`);
+                            
+                            if (currentHash === trigger) {
+                                console.log("Recargando vista activa ahora...");
+                                navigateTo(trigger);
+                            }
+                        } else {
+                            console.log("No hay banderas de actualización pendientes.");
+                        }
+                    };
+
+                    // EJECUTAR AL CARGAR LA PÁGINA (Importante para el botón Volver)
+                    checkRefreshTrigger();
+
+                    // EJECUTAR AL VOLVER A LA PESTAÑA (Importante para móviles)
+                    document.addEventListener('visibilitychange', () => {
+                        if (document.visibilityState === 'visible') {
+                            console.log("Pestaña visible de nuevo.");
+                            checkRefreshTrigger();
+                        }
+                    });
+                    // ---------------------------------------------
+
+                    // =========================================================
+                    // 3. GESTIÓN DE REFERIDOS (Cookie)
+                    // =========================================================
+                    const urlParams = new URLSearchParams(window.location.search);
+                    if (urlParams.has('ref')) {
+                        document.cookie = `morgano_ref_id=${urlParams.get('ref')}; path=/; max-age=5184000`;
+                        window.history.replaceState({}, '', window.location.pathname);
+                    }
+
+                    // =========================================================
+                    // 4. VERIFICAR SESIÓN E INICIAR
+                    // =========================================================
+                    const localUser = localStorage.getItem('morganoUser');
+                    if (localUser) {
+                        try {
+                            login(JSON.parse(localUser));
+                        } catch { Auth.showView('auth'); }
+                    } else {
+                        Auth.showView('auth');
+                    }
+                };
+
+                return { init, login };
+            })();            
+
+            // Inicialización
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', App.init);
+            else App.init();
+
+            // Exponer globales necesarios
+            window.Auth = Auth;
+            window.App = App;
+            window.ViewFlashcards = ViewFlashcards;
+
+})();
+    
+</script>
+    
+</body>
+</html>

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banqueo Killer - MorganoMedic</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ 
+    <style>
+        :root {
+            --verde-principal: #20807C;
+            --verde-menta-tech: #48E5C2;
+            --gris-oscuro: #1D2734;
+            --blanco-puro: #FFFFFF;
+            --gradiente-tech-flow: linear-gradient(90deg, #48E5C2, #00B4D8);
+            --color-correcto: #20807C;
+            --color-incorrecto: #D00000;
+            --font-titulos: 'Poppins', sans-serif;
+            --font-cuerpo: 'Inter', sans-serif;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        body {
+            font-family: var(--font-cuerpo);
+            background-color: var(--gris-oscuro);
+            color: var(--blanco-puro);
+            overflow-x: hidden; 
+            background: #1D2734 url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%239C92AC" fill-opacity="0.05"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');
+        }
+
+        .app-container { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 1rem; }
+        .screen { display: none; width: 100%; max-width: 1200px; min-height: 95vh; flex-direction: column; }
+        .screen.active { display: flex; animation: fadeIn 0.5s ease-out; }
+
+        .glass-card { background: rgba(32, 128, 124, 0.1); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 1rem; }
+        .main-title { font-family: var(--font-titulos); color: var(--blanco-puro); margin-bottom: 1rem;}
+
+        /* Cabecera */
+        .quiz-header { display: flex; justify-content: center; align-items: center; width: 100%; padding: 0.5rem 1.5rem; font-family: var(--font-titulos); }
+        .brand-logo { display: flex; align-items: center; gap: 0.5rem; font-size: 1.25rem; color: var(--verde-menta-tech); }
+        .brand-logo img { height: 2rem; width: 2rem; }
+        
+        .quiz-main { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1.5rem; padding: 1rem; }
+
+        /* Pregunta */
+        .question-container { width: 100%; max-width: 800px; text-align: center; padding: 1.5rem 2rem; }
+        .question-progress { background-color: rgba(0, 0, 0, 0.4); color: var(--verde-menta-tech); padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.9rem; margin: 0 auto 1rem; width: fit-content; }
+        .question-text { font-family: var(--font-titulos); font-size: 1.5rem; line-height: 1.4; }
+
+        /* Timer */
+        .timer-container { width: 100%; background-color: rgba(0, 0, 0, 0.3); border-radius: 99px; padding: 4px; margin: 0 auto; max-width: 800px; }
+        .timer-bar { height: 8px; width: 100%; border-radius: 99px; background: var(--gradiente-tech-flow); transition: width 0.1s linear; }
+
+        /* Respuestas */
+        .answers-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; width: 100%; padding: 0 1rem; }
+        .answer-option { padding: 1.25rem; font-size: 1rem; font-weight: 500; text-align: left; border: 2px solid transparent; transition: all 0.2s ease-in-out; display: flex; align-items: center; gap: 1rem; min-height: 70px; color: var(--blanco-puro); cursor: pointer; }
+        .answer-option:not(.disabled):hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2); border-color: var(--verde-menta-tech); }
+        .answer-number { background-color: rgba(0, 0, 0, 0.2); border-radius: 0.5rem; width: 32px; height: 32px; display: flex; justify-content: center; align-items: center; font-weight: bold; flex-shrink: 0; transition: all 0.2s ease; }
+        
+        /* Colores de Feedback (BANQUEO) */
+        .answer-option.selected { transform: scale(1.02); border-color: var(--blanco-puro); }
+        .answer-option.correct { background: var(--color-correcto); border-color: var(--verde-menta-tech); box-shadow: 0 0 20px rgba(72, 229, 194, 0.5); }
+        .answer-option.correct .answer-number { background-color: var(--verde-menta-tech); color: var(--gris-oscuro); }
+        .answer-option.incorrect { background: var(--color-incorrecto); border-color: #ff8fa3; box-shadow: 0 0 20px rgba(208, 0, 0, 0.5); opacity: 1 !important; }
+        
+        .answers-grid.answered .answer-option { pointer-events: none; }
+        .answers-grid.answered .answer-option:not(.correct):not(.incorrect) { opacity: 0.5; }
+
+        /* Fundamento */
+        .feedback-container { width: 100%; max-width: 800px; min-height: 80px; padding: 0 1rem; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .feedback-container.visible { opacity: 1; }
+        .feedback-box { padding: 1rem 1.5rem; }
+        .feedback-box h3 { font-family: var(--font-titulos); color: var(--verde-menta-tech); font-size: 1.2rem; margin-bottom: 0.5rem; }
+
+        /* Footer */
+        .quiz-footer { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 1.5rem; width: 100%; }
+        .participant-info { display: flex; align-items: center; gap: 0.75rem; }
+        .footer-avatar img { width: 48px; height: 48px; border-radius: 50%; }
+        .score-counter { display: flex; align-items: center; gap: 0.5rem; background-color: rgba(0, 0, 0, 0.3); padding: 0.5rem 1rem; border-radius: 99px; font-size: 1.25rem; font-weight: bold; }
+        .score-counter svg { height: 1.5rem; width: 1.5rem; color: #facc15; }
+
+        /* Resultados */
+        .results-logo { width: 150px; }
+        .results-title { font-family: var(--font-titulos); font-size: 2.5rem; text-align: center; color: var(--blanco-puro); }
+        #results-screen .results-summary { display: flex; gap: 2rem; margin: 2rem 0; }
+        #results-screen .result-item { display: flex; flex-direction: column; align-items: center; background-color: rgba(0,0,0,0.2); padding: 1rem 2rem; border-radius: 1rem; min-width: 140px; text-align: center; }
+        #results-screen .result-value { font-family: var(--font-titulos); font-size: 3rem; font-weight: 700; color: var(--verde-menta-tech); }
+        #results-screen .result-label { font-size: 1rem; color: var(--blanco-puro); opacity: 0.8; }
+        
+        .action-button { margin-top: 1rem; padding: 1rem 2rem; font-size: 1.1rem; background: var(--gradiente-tech-flow); color: var(--blanco-puro); border: none; border-radius: 0.5rem; text-decoration: none; display: inline-block; transition: transform 0.2s, box-shadow 0.2s; font-weight: 600; text-align: center; cursor: pointer; }
+        .action-button:hover { transform: scale(1.05); box-shadow: 0 10px 20px rgba(72, 229, 194, 0.2); }
+
+        @media (max-width: 768px) {
+            .quiz-header { padding: 1rem 1.5rem; }
+            .quiz-main { gap: 1rem; padding: 0.5rem; }
+            .question-container { padding: 1.25rem 1rem; }
+            .question-text { font-size: 1.2rem; }
+            .answers-grid { gap: 0.75rem; padding: 0; }
+            .answer-option { padding: 1rem; font-size: 0.95rem; min-height: 60px; }
+            .results-title { font-size: 2rem; }
+            #results-screen .result-value { font-size: 2.5rem; }
+            .action-button { width: 100%; max-width: 350px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div id="loading-screen" class="screen active">
+            <main class="quiz-main">
+                <h1 class="main-title">Cargando Banqueo Killer...</h1>
+                 <div id="loading-error-container"></div>
+            </main>
+        </div>
+
+        <div id="quiz-screen" class="screen">
+            <header class="quiz-header">
+                <div class="brand-logo">
+                    <img src="https://i.ibb.co/Sw432PWW/Icono-Verde.png" alt="Icono MorganoMedic">
+                    <span>Banqueo Killer</span>
+                </div>
+            </header>
+            <main class="quiz-main">
+                <div id="question-container" class="question-container glass-card"></div>
+                <div class="timer-container"><div class="timer-bar" id="timer-bar"></div></div>
+                <div id="answers-grid" class="answers-grid"></div>
+                <div class="feedback-container" id="feedback-container">
+                    <div class="feedback-box glass-card" id="feedback-box"></div>
+                </div>
+            </main>
+            <footer class="quiz-footer">
+                <div class="participant-info">
+                    <div class="footer-avatar"><img id="user-avatar" src="https://i.ibb.co/zkg5kVc/Llamita1.png" alt="Mascota Morgui"></div>
+                    <div class="participant-details">
+                        <p id="user-name">Estudiante</p>
+                    </div>
+                </div>
+                <div class="score-counter">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+                    <span id="score-display">0 Pts</span>
+                </div>
+            </footer>
+        </div>
+
+        <div id="results-screen" class="screen">
+             <main class="quiz-main">
+                <img src="https://i.ibb.co/20Sbc0BL/Llamita-logro-su-objetivo.png" alt="Morgui ¡Logrado!" class="results-logo">
+                <h1 class="results-title">¡Banqueo Finalizado!</h1>
+                
+                <p>¡Excelente trabajo! Cada banqueo te acerca más a tu meta.</p>
+                <div class="results-summary">
+                    <div class="result-item">
+                        <span class="result-value" id="final-score">--%</span>
+                        <span class="result-label">Resultado</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-value" id="final-points">+--</span>
+                        <span class="result-label">Puntos Ganados</span>
+                    </div>
+                </div>
+                <a href="https://morganomedic.com/morganoboard/#banqueos" class="action-button">Volver a Banqueos</a>
+             </main>
+        </div>
+    </div>
+
+<script>
+// --- 1. CONFIGURACIÓN SUPABASE (¡CAMBIAR ESTO!) ---
+const SUPABASE_URL = 'https://julvopsuooinryzugwws.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp1bHZvcHN1b29pbnJ5enVnd3dzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM2NjM2NzgsImV4cCI6MjA3OTIzOTY3OH0.60LByxBPXlT3seGc-Xt7zAJDHcPXp7sHuQJCDUgsNho';
+
+// Inicializar cliente (usando window.supabase gracias al CDN)
+let supabase;
+try {
+    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    console.log("Supabase inicializado correctamente.");
+} catch (e) {
+    console.error("Error fatal al iniciar Supabase:", e);
+    showLoadingError("No se pudo conectar con la base de datos.");
+}
+
+// --- Constantes del DOM ---
+const loadingScreen = document.getElementById('loading-screen');
+const quizScreen = document.getElementById('quiz-screen');
+const resultsScreen = document.getElementById('results-screen');
+const questionContainer = document.getElementById('question-container');
+const answersGrid = document.getElementById('answers-grid');
+const timerBar = document.getElementById('timer-bar');
+const feedbackContainer = document.getElementById('feedback-container');
+const feedbackBox = document.getElementById('feedback-box');
+const scoreDisplay = document.getElementById('score-display');
+const userNameDisplay = document.getElementById('user-name');
+const userAvatarDisplay = document.getElementById('user-avatar');
+const loadingErrorContainer = document.getElementById('loading-error-container');
+
+// --- Estado del Juego ---
+let state = {
+    questions: [],
+    currentUser: null,
+    banqueoId: null,
+    tiempoPorPregunta: 15, 
+    currentQuestionIndex: 0,
+    score: 0,
+    userAnswersLog: [], 
+    questionIdsLog: [],
+    timerInterval: null,
+    timeLeft: 15,
+};
+
+// --- Funciones UI ---
+
+function showScreen(screenId) {
+    console.log("Cambiando pantalla a:", screenId);
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const el = document.getElementById(screenId);
+    if(el) el.classList.add('active');
+}
+
+function showLoadingError(message) {
+    console.error("Mostrando error en UI:", message);
+    const h1 = loadingScreen.querySelector('h1');
+    if(h1) h1.style.display = 'none';
+    
+    loadingErrorContainer.innerHTML = `
+        <div style="text-align: center; padding: 1rem;">
+            <p style="color: #FF6B6B; font-weight: bold; font-size: 1.1rem; margin-bottom: 1rem;">${message}</p>
+            <p style="font-size: 0.9rem; opacity: 0.8; margin-bottom: 2rem;">Si el problema persiste, contacta a soporte.</p>
+            <a href="https://morganomedic.com/morganoboard/#banqueos" class="action-button">Volver</a>
+        </div>`;
+    showScreen('loading-screen');
+}
+
+// --- Lógica del Timer ---
+function startTimer() {
+    state.timeLeft = state.tiempoPorPregunta;
+    clearInterval(state.timerInterval);
+    state.timerInterval = setInterval(() => {
+        state.timeLeft -= 0.1;
+        const percentageLeft = Math.max(0, (state.timeLeft / state.tiempoPorPregunta) * 100);
+        if(timerBar) timerBar.style.width = `${percentageLeft}%`;
+        
+        if (state.timeLeft <= 0) {
+            handleAnswer(-1); // Tiempo agotado
+        }
+    }, 100);
+}
+
+// --- Inicialización del Juego ---
+// --- Inicialización ---
+    async function initializeGame() {
+        console.log(" Iniciando juego...");
+
+        // 1. Validar configuración
+        if (!SUPABASE_URL.startsWith('http') || SUPABASE_KEY.length < 20) {
+            showLoadingError("Error de configuración: URL o KEY de Supabase incorrectas.");
+            return;
+        }
+
+        try {
+            // 2. Obtener Usuario
+            const { data: authData, error: authError } = await supabase.auth.getUser();
+            
+            if (authError || !authData.user) {
+                console.warn("Usuario no logueado.");
+                showLoadingError("No has iniciado sesión. Por favor entra desde la plataforma.");
+                return;
+            }
+            
+            state.currentUser = authData.user;
+
+            // 3. Cargar Perfil (Renombrado a userProfile para evitar conflictos)
+            const { data: userProfile, error: profileError } = await supabase
+                .from('profiles')
+                .select('nombres, avatar_url')
+                .eq('id', state.currentUser.id)
+                .single();
+
+            // Lógica segura sin símbolos extraños
+            if (userProfile) {
+                if (userNameDisplay) {
+                    if (userProfile.nombres) {
+                        userNameDisplay.textContent = userProfile.nombres.split(' ')[0];
+                    }
+                }
+                
+                if (userProfile.avatar_url) {
+                    if (userAvatarDisplay) {
+                        userAvatarDisplay.src = userProfile.avatar_url;
+                    }
+                }
+            }
+
+            // 4. Leer URL Params
+            const urlParams = new URLSearchParams(window.location.search);
+            state.banqueoId = urlParams.get('banqueoId');
+            state.tiempoPorPregunta = parseInt(urlParams.get('tiempoSegundos')) || 15;
+            
+            if (!state.banqueoId) {
+                throw new Error("Falta el ID del banqueo en la URL (?banqueoId=...)");
+            }
+
+            // 5. Pedir preguntas a Supabase
+            console.log(" Pidiendo datos...");
+            const { data, error } = await supabase.rpc('get_exam_questions', { 
+                p_user_id: state.currentUser.id,
+                p_tipo: 'banqueo',
+                p_exam_id: state.banqueoId
+            });
+
+            if (error) throw new Error(error.message);
+
+            if (!data.success) {
+                if (data.error_code === 'ALREADY_COMPLETED') {
+                    // Redirigir a resultados o mostrar mensaje amigable
+                    console.log("Examen ya realizado");
+
+                    // Opción A: Redirigir al dashboard
+                    // window.location.href = '/dashboard'; 
+
+                    // Opción B: Mostrar pantalla de resultados (si tienes lógica para cargar resultados pasados)
+                    showLoadingError("¡Ya realizaste este banqueo! Revisa tus resultados en el historial.");
+                    return;
+                }
+                throw new Error(data.message || "Error al cargar preguntas.");
+            }
+            
+            state.questions = data.questions;
+            state.currentQuestionIndex = 0;
+            
+            showScreen('quiz-screen');
+            renderQuestion();
+
+        } catch (error) {
+            showLoadingError(error.message);
+        }
+    }
+
+// --- Renderizar Pregunta ---
+function renderQuestion() {
+    if (state.currentQuestionIndex >= state.questions.length) {
+        finishGame();
+        return;
+    }
+    const question = state.questions[state.currentQuestionIndex];
+    state.questionIdsLog.push(question.id);
+    
+    if(feedbackContainer) feedbackContainer.classList.remove('visible');
+    answersGrid.innerHTML = '';
+    answersGrid.classList.remove('answered');
+    
+    questionContainer.innerHTML = `
+        <div class="question-progress">${state.currentQuestionIndex + 1} / ${state.questions.length}</div>
+        <p class="question-text">${question.texto}</p>
+    `;
+    
+    question.opciones.forEach((opcion, i) => {
+        const optionButton = document.createElement('button');
+        optionButton.className = 'answer-option glass-card';
+        optionButton.dataset.index = i + 1;
+        optionButton.innerHTML = `<span class="answer-number">${String.fromCharCode(65 + i)}</span><span>${opcion}</span>`;
+        
+        optionButton.onclick = () => {
+             if(!answersGrid.classList.contains('answered')) handleAnswer(i + 1);
+        };
+        answersGrid.appendChild(optionButton);
+    });
+
+    startTimer();
+}
+
+// --- Manejar Respuesta ---
+function handleAnswer(selectedIndex) {
+    clearInterval(state.timerInterval);
+    state.userAnswersLog.push(selectedIndex);
+    
+    const question = state.questions[state.currentQuestionIndex];
+    
+    // Validación: Asegurarnos de que 'respuestaCorrecta' existe (gracias al arreglo SQL)
+    if (!question.hasOwnProperty('respuestaCorrecta')) {
+        console.error("Falta el campo 'respuestaCorrecta' en la pregunta. Revisa la función SQL.");
+        return;
+    }
+
+    const correctIndex = parseInt(question.respuestaCorrecta); 
+    const isCorrect = selectedIndex === correctIndex;
+
+    answersGrid.classList.add('answered');
+    
+    // Pintar colores
+    Array.from(answersGrid.children).forEach(button => {
+        const buttonIndex = parseInt(button.dataset.index);
+        
+        if (buttonIndex === selectedIndex) button.classList.add('selected');
+        
+        if (buttonIndex === correctIndex) {
+            button.classList.add('correct');
+        } else if (buttonIndex === selectedIndex && selectedIndex !== -1) {
+            button.classList.add('incorrect');
+        }
+    });
+
+    if (isCorrect) {
+        state.score += 5;
+        if(scoreDisplay) scoreDisplay.textContent = `${state.score} Pts`;
+    }
+    
+    // Mostrar Fundamento
+    const fundamentoTexto = question.fundamento || "El fundamento para esta pregunta estará disponible próximamente.";
+    if(feedbackBox) feedbackBox.innerHTML = `<h3>Fundamento</h3><p>${fundamentoTexto}</p>`;
+    if(feedbackContainer) feedbackContainer.classList.add('visible');
+
+    // Siguiente pregunta
+    setTimeout(() => {
+        state.currentQuestionIndex++;
+        renderQuestion();
+    }, 4000); 
+}
+
+// --- Finalizar Juego ---
+async function finishGame() {
+    clearInterval(state.timerInterval);
+    showScreen('loading-screen');
+    const loadingH1 = loadingScreen.querySelector('h1');
+    if(loadingH1) loadingH1.textContent = "Guardando tus resultados...";
+
+    const respuestasFormatted = state.questionIdsLog.map((qid, index) => ({
+        pregunta_id: qid,
+        respuesta_usuario: state.userAnswersLog[index].toString()
+    }));
+
+    try {
+        const { data, error } = await supabase.rpc('submit_exam_results', {
+            p_user_id: state.currentUser.id,
+            p_tipo: 'banqueo',
+            p_contenido_id: state.banqueoId,
+            p_respuestas: respuestasFormatted,
+            p_intentos_trampa: 0 
+        });
+
+        if (error) throw new Error(error.message);
+
+        if(data.success){
+            // Avisamos al Dashboard que debe recargar la lista de banqueos
+            localStorage.setItem('refresh_trigger', 'banqueos');
+            document.getElementById('final-score').textContent = data.result.score;
+            document.getElementById('final-points').textContent = `+${data.result.points}`;
+            showScreen('results-screen');
+        } else {
+            showLoadingError(`Error al guardar: ${data.message}`);
+        }
+    } catch (err) {
+        console.error("Error al guardar:", err);
+        showLoadingError("Error de conexión al guardar resultados.");
+    }
+}
+
+// --- Arranque ---
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeGame);
+} else {
+    initializeGame();
+}
+</script>
+</body>
+</html>

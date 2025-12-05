@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulacro - MorganoMedic</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+      :root {
+        --verde-principal: #20807C;
+        --menta-tech: #48E5C2;
+        --texto-oscuro: #1D2734;
+        --texto-secundario: #6c757d;
+        --fondo-claro: #F4F7F5;
+        --blanco: #FFFFFF;
+        --gris-bordes: #EAEBEB;
+        --error: #FF6B6B;
+        --azul-seleccion: #00B4D8; /* Color neutro para simulacros */
+        --gradiente-tech-flow: linear-gradient(90deg, #48E5C2 0%, #00B4D8 100%);
+        --font-titulos: 'Poppins', sans-serif;
+        --font-cuerpo: 'Inter', sans-serif;
+      }
+      
+      /* Estilos Base */
+      body { font-family: var(--font-cuerpo); color: var(--texto-oscuro); background-color: var(--fondo-claro); margin: 0; min-height: 100vh; user-select: none; }
+      .morganoboard-btn { padding: 14px 28px; background: var(--gradiente-tech-flow); color: var(--blanco); border: none; border-radius: 8px; font-family: var(--font-cuerpo); font-size: 1rem; font-weight: 500; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.2s; }
+      .morganoboard-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+      .morganoboard-btn:disabled { background: #ccc; cursor: not-allowed; transform: none; box-shadow: none; }
+      .btn-secondary { background: var(--blanco); color: var(--texto-oscuro); border: 1px solid var(--gris-bordes); }
+      
+      /* Layout */
+      .page-container { max-width: 1200px; margin: 0 auto; padding: 2rem; display: grid; grid-template-columns: 1fr 300px; gap: 2rem; }
+      .quiz-main { background: var(--blanco); border-radius: 12px; padding: 2rem; border: 1px solid var(--gris-bordes); min-height: 500px; display: flex; flex-direction: column; }
+      
+      /* Header */
+      .quiz-header { border-bottom: 1px solid var(--gris-bordes); padding-bottom: 1rem; margin-bottom: 2rem; }
+      .quiz-header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+      .quiz-title { font-family: var(--font-titulos); font-size: 1.5rem; margin: 0; }
+      .quiz-timer { font-weight: 600; font-size: 1.2rem; color: var(--verde-principal); background: #E9FBFB; padding: 0.5rem 1rem; border-radius: 8px; font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; }
+      
+      /* Opciones de Respuesta */
+      .options-container { display: flex; flex-direction: column; gap: 1rem; margin-top: 2rem; }
+      .option-label { display: flex; align-items: center; padding: 1rem; border: 1px solid var(--gris-bordes); border-radius: 8px; cursor: pointer; transition: all 0.2s ease; position: relative; }
+      .option-label:hover { border-color: var(--verde-principal); }
+      .option-label.selected { border-color: var(--azul-seleccion); background-color: rgba(0, 180, 216, 0.05); box-shadow: 0 0 0 1px var(--azul-seleccion); }
+      .option-letter { width: 30px; height: 30px; background: #f0f0f0; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: 700; margin-right: 1rem; flex-shrink: 0; font-size: 0.9rem; }
+      .option-label.selected .option-letter { background: var(--azul-seleccion); color: var(--blanco); }
+      .question-text { font-size: 1.2rem; line-height: 1.6; font-weight: 500; }
+
+      /* Navegación Inferior */
+      .quiz-footer { margin-top: auto; padding-top: 2rem; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--gris-bordes); }
+
+      /* Sidebar (Grid de preguntas) */
+      .quiz-sidebar { background-color: var(--blanco); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--gris-bordes); height: fit-content; }
+      .questions-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; margin-top: 1rem; }
+      .q-dot { width: 100%; aspect-ratio: 1; display: flex; justify-content: center; align-items: center; border-radius: 6px; background: var(--fondo-claro); border: 1px solid var(--gris-bordes); cursor: pointer; font-size: 0.9rem; font-weight: 500; transition: all 0.2s; }
+      .q-dot:hover { border-color: var(--verde-principal); }
+      .q-dot.active { border-color: var(--texto-oscuro); background: var(--texto-oscuro); color: var(--blanco); }
+      .q-dot.answered { background-color: #E0F2F1; color: var(--verde-principal); border-color: var(--menta-tech); }
+      /* Estado mixto: activo y respondido */
+      .q-dot.active.answered { background: var(--verde-principal); color: var(--blanco); border-color: var(--verde-principal); }
+
+      /* Pantalla de Carga */
+      .full-screen-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--fondo-claro); z-index: 1000; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 2rem; }
+      .hidden { display: none !important; }
+
+      @media (max-width: 900px) {
+          .page-container { grid-template-columns: 1fr; }
+          .quiz-sidebar { order: 2; } /* Sidebar abajo en móvil */
+      }
+    </style>
+</head>
+<body>
+
+<div id="loading-overlay" class="full-screen-overlay">
+    <h2 id="loading-title" style="font-family: var(--font-titulos); margin-bottom: 1rem;">Cargando simulacro...</h2>
+    <p id="loading-text">Verificando credenciales...</p>
+    <div id="loading-actions" style="margin-top: 2rem; display: none;"></div>
+</div>
+
+<div id="app-content" class="page-container hidden">
+    <main class="quiz-main">
+        <div class="quiz-header">
+            <div class="quiz-header-top">
+                <h1 id="quiz-title" class="quiz-title">Simulacro</h1>
+                <div id="quiz-timer" class="quiz-timer">00:00</div>
+            </div>
+            <p id="question-counter" style="color:var(--texto-secundario); font-size:0.9rem;">Pregunta 1</p>
+        </div>
+        
+        <div id="question-area">
+            <p class="question-text" id="q-text"></p>
+            <div class="options-container" id="q-options"></div>
+        </div>
+
+        <div class="quiz-footer">
+            <button id="btn-prev" class="morganoboard-btn btn-secondary">Anterior</button>
+            <button id="btn-next" class="morganoboard-btn">Siguiente</button>
+        </div>
+    </main>
+
+    <aside class="quiz-sidebar">
+        <h3 style="font-family: var(--font-titulos); margin:0 0 1rem 0; font-size:1.1rem;">Navegación</h3>
+        <div id="questions-grid" class="questions-grid"></div>
+        <button id="btn-finish" class="morganoboard-btn" style="width: 100%; margin-top: 1.5rem; background: var(--error);">Finalizar Examen</button>
+    </aside>
+</div>
+
+<script>
+    // 1. CONFIGURACIÓN
+
+    
+    const SUPABASE_URL = 'https://julvopsuooinryzugwws.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp1bHZvcHN1b29pbnJ5enVnd3dzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM2NjM2NzgsImV4cCI6MjA3OTIzOTY3OH0.60LByxBPXlT3seGc-Xt7zAJDHcPXp7sHuQJCDUgsNho';
+
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // 2. ESTADO GLOBAL
+    const state = {
+        currentUser: null,
+        simulacroId: null,
+        metaData: null,
+        questions: [], // Array de preguntas {id, texto, opciones}
+        userAnswers: [], // Array de índices seleccionados (1-based, o null)
+        currentIdx: 0,
+        timerInterval: null,
+        secondsLeft: 0,
+        cheatingAttempts: 0
+    };
+
+    // 3. ELEMENTOS DOM
+    const els = {
+        loadingOverlay: document.getElementById('loading-overlay'),
+        loadingTitle: document.getElementById('loading-title'),
+        loadingText: document.getElementById('loading-text'),
+        loadingActions: document.getElementById('loading-actions'),
+        appContent: document.getElementById('app-content'),
+        
+        title: document.getElementById('quiz-title'),
+        timer: document.getElementById('quiz-timer'),
+        counter: document.getElementById('question-counter'),
+        qText: document.getElementById('q-text'),
+        qOptions: document.getElementById('q-options'),
+        grid: document.getElementById('questions-grid'),
+        
+        btnPrev: document.getElementById('btn-prev'),
+        btnNext: document.getElementById('btn-next'),
+        btnFinish: document.getElementById('btn-finish')
+    };
+    
+    // --- PASO 3: LÓGICA DE ENVÍO ---
+
+    async function submitExam() {
+        // 1. UI de Carga
+        clearInterval(state.timerInterval);
+        els.appContent.classList.add('hidden');
+        els.loadingOverlay.classList.remove('hidden');
+        els.loadingTitle.textContent = "Calificando...";
+        els.loadingText.textContent = "Guardando tus respuestas y calculando nota.";
+        els.loadingActions.style.display = 'none';
+
+        // 2. Formatear Respuestas para SQL (Unir ID de pregunta con respuesta del usuario)
+        // Si el usuario no respondió, enviamos "-1" o cadena vacía
+        const formattedAnswers = state.questions.map((q, index) => ({
+            pregunta_id: q.id,
+            respuesta_usuario: (state.userAnswers[index] !== null ? state.userAnswers[index] : -1).toString()
+        }));
+
+        try {
+            // 3. Llamada RPC (Usando la función segura SECURITY DEFINER)
+            const { data, error } = await supabase.rpc('submit_exam_results', {
+                p_user_id: state.currentUser.id,
+                p_tipo: 'simulacro', // Importante: define tabla destino y columnas
+                p_contenido_id: state.simulacroId,
+                p_respuestas: formattedAnswers,
+                p_intentos_trampa: state.cheatingAttempts
+            });
+
+            if (error) throw new Error(error.message);
+
+            if (data.success) {
+                // 4. Éxito: Guardar bandera para refrescar dashboard
+                localStorage.setItem('refresh_trigger', 'simulacros');
+                showFinalResult(data.result);
+            } else {
+                throw new Error(data.message);
+            }
+
+        } catch (err) {
+            console.error(err);
+            // En caso de error, permitimos volver a intentar o salir
+            els.loadingTitle.textContent = "Error al enviar";
+            els.loadingText.textContent = err.message;
+            els.loadingActions.style.display = 'block';
+            els.loadingActions.innerHTML = `
+                <button onclick="submitExam()" class="morganoboard-btn">Reintentar</button>
+                <a href="https://morganomedic.com/morganoboard/#simulacros" class="morganoboard-btn btn-secondary" style="margin-left: 1rem">Salir</a>
+            `;
+        }
+    }
+
+    function showFinalResult(result) {
+        // Pantalla final con la nota calculada por el servidor
+        els.loadingTitle.textContent = "¡Simulacro Finalizado!";
+        els.loadingText.innerHTML = `
+            <div style="margin: 2rem 0; animation: fadeIn 0.5s ease;">
+                <img src="https://i.ibb.co/20Sbc0BL/Llamita-logro-su-objetivo.png" alt="Logro" style="width: 100px; margin: 0 auto 1rem;">
+                <p style="font-size: 1.2rem; margin-bottom:0.5rem; color: var(--texto-secundario);">Tu Nota Final:</p>
+                <h1 style="font-size: 4rem; color: var(--verde-principal); margin: 0; font-weight: 700; line-height: 1;">${result.score}</h1>
+                <div style="margin-top: 1rem; font-weight: 500; color: var(--texto-oscuro);">
+                    +${result.points} puntos de experiencia
+                </div>
+            </div>
+        `;
+        els.loadingActions.style.display = 'block';
+        // El botón redirige al Dashboard, que detectará el refresh_trigger
+        els.loadingActions.innerHTML = `<a href="https://morganomedic.com/morganoboard/#simulacros" class="morganoboard-btn">Volver al Panel</a>`;
+    }
+
+    // 4. INICIALIZACIÓN (Paso 1 + Paso 2)
+    async function init() {
+        try {
+            // Auth
+            const { data: { user }, error: authError } = await supabase.auth.getUser();
+            if (authError || !user) throw new Error("No has iniciado sesión.");
+            state.currentUser = user;
+
+            // Params
+            const params = new URLSearchParams(window.location.search);
+            state.simulacroId = params.get('simulacroId');
+            if (!state.simulacroId) throw new Error("URL inválida: Falta simulacroId.");
+
+            // Consultas
+            els.loadingText.textContent = "Descargando examen...";
+            
+            // A. Metadatos y Estado
+            const p1 = supabase.from('simulacros').select('titulo, tiempo_minutos').eq('simulacro_id', state.simulacroId).single();
+            const p2 = supabase.from('resultados_simulacros').select('score_percentage, puntos').eq('simulacro_id', state.simulacroId).eq('user_id', user.id).maybeSingle();
+            // B. Preguntas (RPC)
+            const p3 = supabase.rpc('get_exam_questions', { 
+                p_user_id: user.id, 
+                p_tipo: 'simulacro', 
+                p_exam_id: state.simulacroId 
+            });
+
+            const [resMeta, resStatus, resQuestions] = await Promise.all([p1, p2, p3]);
+
+            if (resMeta.error) throw new Error("Simulacro no encontrado.");
+            if (resStatus.data) { showCompleted(resMeta.data.titulo, resStatus.data); return; }
+            
+            if (!resQuestions.data.success || !resQuestions.data.questions.length) {
+                throw new Error("Este simulacro no tiene preguntas cargadas.");
+            }
+
+            // Todo OK -> Cargar Estado
+            state.metaData = resMeta.data;
+            state.questions = resQuestions.data.questions;
+            state.userAnswers = new Array(state.questions.length).fill(null); // Iniciar respuestas vacías
+            
+            startQuiz();
+
+        } catch (error) {
+            showError(error.message);
+        }
+    }
+
+    // 5. LÓGICA DE ARRANQUE
+    function startQuiz() {
+        els.loadingOverlay.classList.add('hidden');
+        els.appContent.classList.remove('hidden');
+
+        // UI Inicial
+        els.title.textContent = state.metaData.titulo;
+        
+        // Timer Global
+        const minutes = state.metaData.tiempo_minutos || 60;
+        state.secondsLeft = minutes * 60;
+        startTimer();
+
+        // Renderizar Grid Sidebar
+        renderGrid();
+
+        // Renderizar Primera Pregunta
+        loadQuestion(0);
+
+        // Listener Anti-Trampas
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                state.cheatingAttempts++;
+                console.log("Trampa detectada:", state.cheatingAttempts);
+            }
+        });
+    }
+
+    // 6. RENDERIZADO DE PREGUNTAS
+    function loadQuestion(index) {
+        state.currentIdx = index;
+        const q = state.questions[index];
+
+        // Textos
+        els.counter.textContent = `Pregunta ${index + 1} de ${state.questions.length}`;
+        els.qText.textContent = q.texto;
+
+        // Opciones
+        els.qOptions.innerHTML = '';
+        q.opciones.forEach((optText, i) => {
+            const idx = i + 1; // 1-based
+            const isSelected = state.userAnswers[index] === idx;
+            
+            const div = document.createElement('div');
+            div.className = `option-label ${isSelected ? 'selected' : ''}`;
+            div.innerHTML = `
+                <span class="option-letter">${String.fromCharCode(65 + i)}</span>
+                <span>${optText}</span>
+            `;
+            div.onclick = () => selectAnswer(idx);
+            els.qOptions.appendChild(div);
+        });
+
+        // Botones Nav
+        els.btnPrev.disabled = index === 0;
+        els.btnNext.textContent = (index === state.questions.length - 1) ? 'Ir al Final' : 'Siguiente';
+
+        // Actualizar Sidebar (Clase activa)
+        document.querySelectorAll('.q-dot').forEach(d => d.classList.remove('active'));
+        const activeDot = document.getElementById(`dot-${index}`);
+        if(activeDot) activeDot.classList.add('active');
+    }
+
+    // 7. MANEJO DE RESPUESTAS
+    function selectAnswer(optionIndex) {
+        // Guardar en memoria
+        state.userAnswers[state.currentIdx] = optionIndex;
+        
+        // Actualizar UI Opciones (Solo visual, azul)
+        const options = els.qOptions.children;
+        for (let div of options) div.classList.remove('selected');
+        options[optionIndex - 1].classList.add('selected'); // -1 porque el array HTML es 0-based
+
+        // Actualizar Sidebar (Marcar como respondida)
+        const dot = document.getElementById(`dot-${state.currentIdx}`);
+        if(dot) dot.classList.add('answered');
+    }
+
+    // 8. RENDERIZADO SIDEBAR
+    function renderGrid() {
+        els.grid.innerHTML = '';
+        state.questions.forEach((_, i) => {
+            const btn = document.createElement('div');
+            btn.id = `dot-${i}`;
+            btn.className = 'q-dot';
+            btn.textContent = i + 1;
+            btn.onclick = () => loadQuestion(i);
+            els.grid.appendChild(btn);
+        });
+    }
+
+    // 9. TIMER GLOBAL
+    function startTimer() {
+        updateTimerDisplay();
+        state.timerInterval = setInterval(() => {
+            state.secondsLeft--;
+            updateTimerDisplay();
+            if (state.secondsLeft <= 0) {
+                clearInterval(state.timerInterval);
+                alert("¡Tiempo agotado! Enviando examen...");
+                submitExam(); // <--- Llamada a la nueva función
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        const m = Math.floor(state.secondsLeft / 60);
+        const s = state.secondsLeft % 60;
+        els.timer.textContent = `${m < 10 ? '0'+m : m}:${s < 10 ? '0'+s : s}`;
+        
+        // Alerta visual últimos 5 min
+        if (state.secondsLeft < 300) els.timer.style.color = 'var(--error)';
+    }
+
+    // 10. LISTENERS DE NAVEGACIÓN
+    els.btnPrev.onclick = () => {
+        if (state.currentIdx > 0) loadQuestion(state.currentIdx - 1);
+    };
+
+    els.btnNext.onclick = () => {
+        if (state.currentIdx < state.questions.length - 1) {
+            loadQuestion(state.currentIdx + 1);
+        } else {
+            // Si es la última, scrollear al botón finalizar del sidebar
+            els.btnFinish.scrollIntoView({ behavior: 'smooth' });
+        }
+    };
+
+    els.btnFinish.onclick = () => {
+        const pending = state.userAnswers.filter(a => a === null).length;
+        let msg = "¿Seguro que deseas finalizar?";
+        if (pending > 0) msg = `Aún tienes ${pending} preguntas sin responder. ${msg}`;
+        
+        if (confirm(msg)) {
+            submitExam(); // <--- Llamada a la nueva función
+        }
+    };
+
+    // --- PANTALLAS DE ESTADO ---
+    function showCompleted(titulo, res) {
+        els.loadingTitle.textContent = "Examen Completado";
+        els.loadingText.innerHTML = `Ya rendiste este simulacro.<br>Nota: <b>${res.score_percentage}</b>`;
+        els.loadingActions.innerHTML = `<a href="https://morganomedic.com/morganoboard/#simulacros/" class="morganoboard-btn">Volver</a>`;
+        els.loadingActions.style.display = 'block';
+    }
+
+    function showError(msg) {
+        els.loadingTitle.textContent = "Error";
+        els.loadingTitle.style.color = "var(--error)";
+        els.loadingText.textContent = msg;
+        els.loadingActions.style.display = 'block';
+        els.loadingActions.innerHTML = `<a href="https://morganomedic.com/morganoboard/#simulacros/" class="morganoboard-btn">Volver</a>`;
+    }
+
+    // ARRANQUE
+    init();
+</script>
+
+</body>
+</html>

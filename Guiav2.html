@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cargando Guía de Estudio...</title>
+    <style>
+        /* Estilos base */
+        :root {
+            --verde-principal: #20807C;
+            --gris-oscuro: #1D2734;
+            --gris-claro: #F4F7F5;
+            --blanco: #FFFFFF;
+            --rojo-error: #E53E3E;
+            --menta-tech: #48E5C2;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--gris-claro);
+            color: var(--gris-oscuro);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+            padding: 1rem;
+        }
+        .container {
+            max-width: 450px;
+            width: 100%;
+            line-height: 1.6;
+        }
+        
+        /* Estilos para la tarjeta de error */
+        .error-card {
+            background-color: var(--blanco);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: none; /* Oculto por defecto */
+        }
+        .error-card h2 {
+            color: var(--rojo-error);
+            font-size: 1.5rem;
+            margin-top: 0;
+            margin-bottom: 1rem;
+        }
+        .error-card p {
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .error-card a.button {
+            display: inline-block;
+            background-color: var(--verde-principal);
+            color: var(--blanco);
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .error-card a.button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(32, 128, 124, 0.3);
+        }
+
+        /* ==============================================================================
+           INICIO DE NUEVOS ESTILOS (del segundo código)
+           ============================================================================== */
+        .status-container {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid var(--gris-oscuro);
+            border-top-color: var(--menta-tech);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        /* Este estilo se aplicará al cuerpo de la guía una vez cargado */
+        .guide-body img { 
+            max-width: 100%; 
+            height: auto; 
+            border-radius: 8px; 
+        }
+       /* ==============================================================================
+          FIN DE NUEVOS ESTILOS
+          ============================================================================== */
+    </style>
+</head>
+<body>
+
+    <!-- El contenedor principal ahora tiene un ID para ser manipulado por el script -->
+    <div class="container" id="guide-container">
+        <!-- Estado de carga inicial con el nuevo spinner -->
+        <div class="status-container" id="loading-state">
+            <div class="spinner"></div>
+            <p>Validando acceso y cargando guía...</p>
+        </div>
+
+        <!-- Estado de error mejorado (oculto por defecto via CSS) -->
+        <div class="status-container"> <!-- Wrapper for consistent padding -->
+            <div id="error-state" class="error-card">
+                <h2>Acceso Denegado</h2>
+                <p id="error-message-text"></p>
+                <a href="https://morganomedic.com" target="_blank" rel="noopener noreferrer" class="button">
+                    Ir a MorganoMedic.com
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+
+            // --- CONFIGURACIÓN ---
+            const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz_jZQEqHyuNtQvIZZJvuSmWsBEEQahP0Rsn9LIxOh31V2r9s7eXcJ2lripCTPczN0/exec';
+            
+            // --- FUNCIÓN DE LLAMADA A LA API (sin cambios) ---
+            async function apiCall(action, payload) {
+                try {
+                    const res = await fetch(SCRIPT_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({ action, payload }),
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+                    });
+                    if (!res.ok) throw new Error(`Error del servidor: ${res.status}`);
+                    return await res.json();
+                } catch (error) {
+                    console.error('API Call Error:', {action, error});
+                    return { success: false, message: 'Error de conexión con el servidor.' };
+                }
+            }
+            
+            // --- LÓGICA PRINCIPAL (REVERTIDA) ---
+            async function loadGuide() {
+                const loadingState = document.getElementById('loading-state');
+                const errorState = document.getElementById('error-state');
+                const errorMessageText = document.getElementById('error-message-text');
+
+                const params = new URLSearchParams(window.location.search);
+                const hashValue = window.location.hash.substring(1); // Lee el # de la URL
+
+                const token = params.get('token'); // Para acceso desde cursos
+                const fileId = hashValue.length > 20 ? hashValue : null; // Para acceso público
+
+                let payload = {};
+                let hasIdentifier = false;
+
+                // El token siempre tiene prioridad
+                if (token) {
+                    payload = { token: token };
+                    hasIdentifier = true;
+                } else if (fileId) {
+                    // Si no hay token, busca el fileId del hash
+                    payload = { driveFileId: fileId };
+                    hasIdentifier = true;
+                }
+
+                function showError(message) {
+                    loadingState.style.display = 'none';
+                    errorMessageText.innerHTML = message;
+                    errorState.style.display = 'block';
+                    document.title = 'Error de Acceso - MorganoMedic';
+                }
+
+                if (!hasIdentifier) {
+                    showError('No se ha especificado una guía para cargar. Asegúrate de que el enlace sea correcto.');
+                    return;
+                }
+
+                const response = await apiCall('getGuideContent', payload);
+
+                if (response.success && response.content) {
+                    // Se revierte al uso de document.write() para renderizar la guía
+                    document.open();
+                    document.write(response.content);
+                    document.close();
+                } else {
+                    // Se usa la lógica original para mostrar el div de error
+                    showError(response.message || 'Ocurrió un problema al cargar la guía.');
+                }
+            }
+
+            // Iniciar la carga de la guía
+            loadGuide();
+        });
+    </script>
+
+</body>
+</html>
+

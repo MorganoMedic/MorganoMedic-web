@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revisión de Simulacro - MorganoMedic</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+      :root {
+        --verde-principal: #20807C;
+        --menta-tech: #48E5C2;
+        --texto-oscuro: #1D2734;
+        --texto-secundario: #6c757d;
+        --fondo-claro: #F4F7F5;
+        --blanco: #FFFFFF;
+        --gris-bordes: #EAEBEB;
+        --error: #FF6B6B;
+        --success: #28a745;
+        --gradiente-tech-flow: linear-gradient(90deg, #48E5C2 0%, #00B4D8 100%);
+        --font-titulos: 'Poppins', sans-serif;
+        --font-cuerpo: 'Inter', sans-serif;
+      }
+
+      body {
+        font-family: var(--font-cuerpo);
+        color: var(--texto-oscuro);
+        background-color: var(--fondo-claro);
+        padding: 0;
+        margin: 0;
+        box-sizing: border-box;
+        min-height: 100vh;
+      }
+      
+      .morganoboard-btn { padding: 14px 28px; background: var(--gradiente-tech-flow); color: var(--blanco); border: none; border-radius: 8px; font-family: var(--font-cuerpo); font-size: 1rem; font-weight: 500; cursor: pointer; transition: transform 0.2s, box-shadow 0.3s; text-decoration: none; text-align: center; display: inline-block; }
+      .morganoboard-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+
+      .page-container {
+          max-width: 800px;
+          margin: 0 auto;
+          padding: 2rem;
+      }
+
+      .review-header {
+          background-color: var(--blanco);
+          border-radius: 12px;
+          padding: 2rem;
+          border: 1px solid var(--gris-bordes);
+          margin-bottom: 2rem;
+          text-align: center;
+      }
+      .review-header h1 {
+          font-family: var(--font-titulos);
+          margin: 0 0 0.5rem 0;
+      }
+       .review-header p {
+          margin: 0;
+          font-size: 1.1rem;
+          color: var(--texto-secundario);
+      }
+      .review-header .morganoboard-btn {
+          margin-top: 1.5rem;
+      }
+
+      .question-review-card {
+          background: var(--blanco);
+          border-radius: 12px;
+          padding: 2rem;
+          border: 1px solid var(--gris-bordes);
+          margin-bottom: 1.5rem;
+      }
+
+      .question-text {
+          font-size: 1.2rem;
+          line-height: 1.7;
+          margin-bottom: 2rem;
+          font-weight: 500;
+      }
+      
+      .options-container {
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+          margin-bottom: 2rem;
+      }
+      .option-label {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+          padding: 1rem;
+          border: 2px solid var(--gris-bordes);
+          border-radius: 8px;
+          position: relative;
+      }
+      .option-icon {
+          width: 24px;
+          height: 24px;
+          flex-shrink: 0;
+      }
+      .option-label.correct {
+          border-color: var(--success);
+          background-color: #f0fff4;
+      }
+      .option-label.incorrect {
+          border-color: var(--error);
+          background-color: #fff5f5;
+      }
+       .option-label.not-selected {
+          opacity: 0.7;
+      }
+
+      .explanation-box {
+          background-color: #E9FBFB;
+          border-left: 4px solid var(--verde-principal);
+          padding: 1.5rem;
+          border-radius: 8px;
+      }
+      .explanation-box h3 {
+          font-family: var(--font-titulos);
+          margin: 0 0 0.5rem 0;
+          color: var(--verde-principal);
+      }
+      .explanation-box p {
+          margin: 0;
+          line-height: 1.7;
+      }
+
+      @media (max-width: 768px) {
+          .page-container { padding: 1rem; }
+          .review-header, .question-review-card { padding: 1.5rem; }
+      }
+    </style>
+</head>
+<body>
+
+<div id="page-container" class="page-container">
+    
+    <div class="review-header">
+        <h1 id="simulacro-title">Revisión de Simulacro</h1>
+        <p>Aquí puedes ver el detalle de tus respuestas.</p>
+        <a href="https://morganomedic.com/morganoboard/#simulacros" class="morganoboard-btn">Volver a Simulacros</a>
+    </div>
+
+    <div id="review-content">
+        <div style="text-align: center; padding: 2rem;">
+            <p>Cargando tus resultados...</p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // 1. CONFIGURACIÓN (¡REEMPLAZAR DATOS!)
+    const SUPABASE_URL = 'https://julvopsuooinryzugwws.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp1bHZvcHN1b29pbnJ5enVnd3dzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM2NjM2NzgsImV4cCI6MjA3OTIzOTY3OH0.60LByxBPXlT3seGc-Xt7zAJDHcPXp7sHuQJCDUgsNho';
+
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // --- ELEMENTOS DEL DOM ---
+    const simulacroTitleEl = document.getElementById('simulacro-title');
+    const reviewContentEl = document.getElementById('review-content');
+
+    // --- LÓGICA DE CARGA INICIAL ---
+    window.addEventListener('load', async () => {
+        try {
+            // 1. Autenticación
+            const { data: { user }, error: authError } = await supabase.auth.getUser();
+            
+            if (authError || !user) {
+                throw new Error("No has iniciado sesión.");
+            }
+
+            // 2. Parámetros URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const simulacroId = urlParams.get('simulacroId');
+            
+            if (!simulacroId) throw new Error("No se ha especificado un simulacro para revisar.");
+            
+            // 3. Solicitar Datos
+            fetchReviewData(simulacroId, user);
+
+        } catch (error) {
+            reviewContentEl.innerHTML = `
+                <div style="text-align: center; padding: 2rem;">
+                    <p style="color: var(--error); font-weight: bold;">${error.message}</p>
+                    <a href="https://morganomedic.com/morganoboard/#simulacros" class="morganoboard-btn" style="margin-top: 1rem;">Volver</a>
+                </div>`;
+        }
+    });
+
+    // --- OBTENER DATOS DEL SERVIDOR ---
+    async function fetchReviewData(simulacroId, user) {
+        try {
+            // Llamada RPC a la función SQL creada
+            const { data, error } = await supabase.rpc('get_simulacro_review', { 
+                p_user_id: user.id,
+                p_simulacro_id: simulacroId
+            });
+
+            if (error) throw new Error(error.message);
+
+            if (data.success && data.reviewData) {
+                renderReview(data.reviewData);
+            } else {
+                throw new Error(data.message || "No se encontraron datos para este examen.");
+            }
+
+        } catch (error) {
+            console.error(error);
+            reviewContentEl.innerHTML = `
+                <div style="text-align: center; padding: 2rem;">
+                    <p style="color: var(--error);">Error al cargar revisión: ${error.message}</p>
+                </div>`;
+        }
+    }
+
+    // --- RENDERIZAR LA REVISIÓN ---
+    function renderReview(reviewData) {
+        reviewContentEl.innerHTML = ''; // Limpiar mensaje de carga
+        const { questions } = reviewData;
+
+        if (!questions || questions.length === 0) {
+            reviewContentEl.innerHTML = '<p style="text-align:center;">No hay preguntas disponibles.</p>';
+            return;
+        }
+
+        questions.forEach((question, index) => {
+            const userAnswer = question.userAnswer;
+            
+            const card = document.createElement('div');
+            card.className = 'question-review-card';
+
+            let optionsHTML = question.opciones.map((opcion, i) => {
+                const optionNumber = i + 1;
+                let className = 'option-label';
+                let icon = '';
+
+                // Lógica visual:
+                // 1. Si es la correcta -> Siempre Verde (independiente de si la marcó o no)
+                if (optionNumber === question.respuestaCorrecta) {
+                    className += ' correct';
+                    icon = `<svg class="option-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>`;
+                } 
+                // 2. Si el usuario la marcó y NO es correcta -> Rojo
+                else if (optionNumber === userAnswer) {
+                    className += ' incorrect';
+                    icon = `<svg class="option-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>`;
+                } 
+                // 3. Resto -> Gris/Opaco
+                else {
+                    className += ' not-selected';
+                    icon = `<svg class="option-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><circle cx="12" cy="12" r="10" stroke-opacity="0.3"/></svg>`;
+                }
+
+                return `<div class="${className}">${icon}<span>${opcion}</span></div>`;
+            }).join('');
+            
+            // Renderizar Tarjeta
+            card.innerHTML = `
+                <p class="question-text">${index + 1}. ${question.texto}</p>
+                <div class="options-container">
+                    ${optionsHTML}
+                </div>
+                <div class="explanation-box">
+                    <h3>Explicación</h3>
+                    <p>${question.fundamento}</p>
+                </div>
+            `;
+            
+            reviewContentEl.appendChild(card);
+        });
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,2504 @@
+<!--
+  MorganoMedic Lección v3.0 - Sistema de Aprendizaje Mejorado
+  ------------------------------------------------------------------
+  MEJORAS v3.0:
+  - Rendimiento optimizado con mejor gestión de caché y lazy loading
+  - Navegación por teclado completa (flechas, Enter, Esc, Space)
+  - Accesibilidad mejorada con ARIA labels y manejo de foco
+  - Arquitectura modular con mejor separación de concerns
+  - Feedback visual mejorado y manejo de errores robusto
+  - Prefetching inteligente de siguiente lección
+  - Transiciones y animaciones optimizadas
+  - Sistema de notificaciones toast para feedback
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lección - MorganoMedic</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/feather-icons" defer></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <style>
+        :root {
+            --verde-principal: #20807C;
+            --menta-tech: #48E5C2;
+            --texto-oscuro-fondo: #1D2734; 
+            --texto-claro-principal: #F4F7F5;
+            --texto-claro-secundario: #a0a0a0;
+            --fondo-pagina: #13161C;
+            --blanco: #FFFFFF;
+            --gris-bordes: #303a48; 
+            --gradiente-tech-flow: linear-gradient(90deg, #48E5C2 0%, #00B4D8 100%);
+            --acento-violeta: #9333EA;
+            --font-titulos: 'Poppins', sans-serif;
+            --font-cuerpo: 'Inter', sans-serif;
+            --error: #ff6b6b;
+            --success: #51cf66;
+            --warning: #ffd43b;
+            --sidebar-width: 80px;
+            --classes-panel-width: 360px;
+            --header-h: 70px;
+            --transition-speed: 0.3s;
+            --transition-ease: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .morgano-lesson * { 
+            box-sizing: border-box; 
+        }
+        
+        .morgano-lesson html, .morgano-lesson body { 
+            height: 100%; 
+            margin: 0;
+        }
+
+        .morgano-lesson {
+            font-family: var(--font-cuerpo);
+            color: var(--texto-claro-principal);
+            background-color: var(--fondo-pagina);
+            margin: 0;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        @media (prefers-reduced-motion: reduce) {
+            .morgano-lesson * { 
+                animation-duration: .01ms !important; 
+                animation-iteration-count: 1 !important; 
+                transition-duration: .01ms !important; 
+                scroll-behavior: auto !important; 
+            }
+        }
+
+        /* === LAYOUT PRINCIPAL === */
+        .morgano-lesson .page-container {
+            display: grid;
+            grid-template-columns: var(--sidebar-width) 1fr;
+            height: 100vh;
+            height: 100svh;
+            overflow: hidden;
+        }
+
+        /* === LEFT SIDEBAR === */
+        .morgano-lesson .left-sidebar {
+            background-color: var(--fondo-pagina);
+            border-right: 1px solid var(--gris-bordes);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem 0;
+            gap: 2rem;
+        }
+        
+        .morgano-lesson .logo { 
+            width: 40px; 
+            height: 40px; 
+            transition: transform var(--transition-speed) var(--transition-ease);
+        }
+        
+        .morgano-lesson .logo:hover {
+            transform: scale(1.1);
+        }
+        
+        .morgano-lesson .sidebar-nav { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 1.5rem; 
+        }
+        
+        .morgano-lesson .sidebar-btn { 
+            color: var(--texto-claro-secundario); 
+            background: none; 
+            border: none; 
+            padding: 0.5rem; 
+            cursor: pointer; 
+            transition: all var(--transition-speed) var(--transition-ease); 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            border-radius: 8px;
+            position: relative;
+        }
+        
+        .morgano-lesson .sidebar-btn::before {
+            content: '';
+            position: absolute;
+            left: -1.5rem;
+            width: 3px;
+            height: 0;
+            background: var(--menta-tech);
+            border-radius: 0 2px 2px 0;
+            transition: height var(--transition-speed) var(--transition-ease);
+        }
+        
+        .morgano-lesson .sidebar-btn:hover, 
+        .morgano-lesson .sidebar-btn.active { 
+            color: var(--blanco); 
+            background: rgba(72, 229, 194, 0.1);
+        }
+        
+        .morgano-lesson .sidebar-btn.active::before {
+            height: 100%;
+        }
+        
+        .morgano-lesson .sidebar-btn.active svg { 
+            color: var(--menta-tech); 
+        }
+        
+        .morgano-lesson .sidebar-btn:focus-visible {
+            outline: 2px solid var(--menta-tech);
+            outline-offset: 2px;
+        }
+
+        /* === MAIN WRAPPER === */
+        .morgano-lesson .main-wrapper {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* === HEADER === */
+        .morgano-lesson .lesson-header {
+            background-color: var(--fondo-pagina);
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--gris-bordes);
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 1.5rem;
+            width: 100%;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .morgano-lesson .lesson-title-area { 
+            display: flex; 
+            align-items: center; 
+            gap: 1rem; 
+            min-width: 0; 
+        }
+        
+        .morgano-lesson .breadcrumb { 
+            font-size: 0.85rem; 
+            color: var(--texto-claro-secundario); 
+            margin: 0 0 0.25rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .morgano-lesson #lesson-title { 
+            font-family: var(--font-titulos); 
+            font-size: 1.5rem; 
+            margin: 0; 
+            color: var(--blanco); 
+            white-space: nowrap; 
+            overflow: hidden; 
+            text-overflow: ellipsis; 
+        }
+
+        /* === NAVIGATION BUTTONS === */
+        .morgano-lesson .nav-btn {
+            padding: 0.6rem 1.2rem; 
+            background-color: var(--gris-bordes); 
+            color: var(--blanco) !important;
+            border: 1px solid var(--gris-bordes); 
+            border-radius: 8px; 
+            font-size: 0.9rem; 
+            font-weight: 600; 
+            cursor: pointer; 
+            transition: all var(--transition-speed) var(--transition-ease);
+            display: inline-flex; 
+            align-items: center; 
+            gap: 0.5rem; 
+            text-decoration: none; 
+            min-height: 44px; 
+            min-width: 44px; 
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .morgano-lesson .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .morgano-lesson .nav-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .morgano-lesson .nav-btn:hover { 
+            background-color: #404a58; 
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .morgano-lesson .nav-btn:active {
+            transform: translateY(0);
+        }
+        
+        .morgano-lesson .nav-btn[aria-disabled="true"] { 
+            opacity: 0.45; 
+            pointer-events: none; 
+        }
+        
+        .morgano-lesson .nav-btn.primary { 
+            background: var(--gradiente-tech-flow); 
+            border: none; 
+            font-weight: 700; 
+        }
+        
+        .morgano-lesson .nav-btn.primary:hover {
+            background: linear-gradient(90deg, #3dd4b8 0%, #0099c2 100%);
+            box-shadow: 0 4px 16px rgba(72, 229, 194, 0.4);
+        }
+        
+        .morgano-lesson .nav-btn.secondary { 
+            background-color: transparent; 
+            border: 1px solid var(--gris-bordes); 
+        }
+        
+        .morgano-lesson .nav-btn.killer { 
+            background-color: #8b5cf6; 
+            border-color: #8b5cf6; 
+        }
+        
+        .morgano-lesson .nav-btn.killer:hover {
+            background-color: #7c3aed;
+            box-shadow: 0 4px 16px rgba(139, 92, 246, 0.4);
+        }
+        
+        .morgano-lesson .nav-btn.premium { 
+            background-color: var(--acento-violeta); 
+            border: none; 
+        }
+        
+        .morgano-lesson .nav-btn.premium:hover {
+            background-color: #7e22ce;
+            box-shadow: 0 4px 16px rgba(147, 51, 234, 0.4);
+        }
+        
+        .morgano-lesson .nav-btn.report-btn { 
+            background: transparent; 
+            border: 1px solid var(--gris-bordes); 
+        }
+        
+        .morgano-lesson .nav-btn.finish-btn {
+            background: var(--gradiente-tech-flow);
+            border: none;
+            font-weight: 700;
+        }
+        
+        .morgano-lesson .nav-btn:focus-visible { 
+            outline: 2px solid var(--menta-tech); 
+            outline-offset: 2px; 
+            z-index: 1;
+        }
+
+        .morgano-lesson .lesson-navigation-btns { 
+            display: flex; 
+            align-items: center; 
+            gap: .75rem; 
+        }
+        
+        .morgano-lesson #toggle-classes-btn { 
+            display: none; 
+        }
+
+        /* === LESSON BODY === */
+        .morgano-lesson .lesson-body { 
+            display: grid; 
+            grid-template-columns: 1fr var(--classes-panel-width); 
+            flex-grow: 1;
+            overflow: hidden;
+            height: calc(100svh - var(--header-h));
+            position: relative;
+        }
+        
+        /* === SCROLLBAR PERSONALIZADO === */
+        .morgano-lesson .main-content, 
+        .morgano-lesson .classes-panel {
+            overflow-y: auto;
+            overflow-x: hidden;
+            height: 100%;
+            scrollbar-width: thin;
+            scrollbar-color: var(--verde-principal) var(--fondo-pagina);
+            scroll-behavior: smooth;
+        }
+        
+        .morgano-lesson .main-content::-webkit-scrollbar,
+        .morgano-lesson .classes-panel::-webkit-scrollbar {
+            width: 12px;
+        }
+        
+        .morgano-lesson .main-content::-webkit-scrollbar-track,
+        .morgano-lesson .classes-panel::-webkit-scrollbar-track {
+            background: var(--fondo-pagina);
+        }
+        
+        .morgano-lesson .main-content::-webkit-scrollbar-thumb,
+        .morgano-lesson .classes-panel::-webkit-scrollbar-thumb {
+            background-color: var(--verde-principal);
+            border-radius: 10px;
+            border: 3px solid var(--fondo-pagina);
+            transition: background-color var(--transition-speed);
+        }
+        
+        .morgano-lesson .main-content::-webkit-scrollbar-thumb:hover,
+        .morgano-lesson .classes-panel::-webkit-scrollbar-thumb:hover {
+            background-color: var(--menta-tech);
+        }
+        
+        /* === MAIN CONTENT === */
+        .morgano-lesson .main-content { 
+            padding: 2.5rem;
+        }
+
+        .morgano-lesson .video-player-container { 
+            position: relative; 
+            padding-bottom: 56.25%; 
+            height: 0; 
+            background-color: #000; 
+            border-radius: 12px; 
+            overflow: hidden; 
+            margin-bottom: 1rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+        
+        .morgano-lesson .video-player-container iframe { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+        }
+        
+        .morgano-lesson .content-card { 
+            background-color: var(--texto-oscuro-fondo); 
+            border: 1px solid var(--gris-bordes); 
+            border-radius: 12px; 
+            padding: 2rem; 
+            margin-bottom: 2rem;
+            transition: border-color var(--transition-speed) var(--transition-ease);
+        }
+        
+        .morgano-lesson .content-card:hover {
+            border-color: var(--verde-principal);
+        }
+        
+        .morgano-lesson .content-card h2 { 
+            font-family: var(--font-titulos); 
+            font-size: 1.25rem; 
+            margin: 0 0 1.5rem 0; 
+            color: var(--blanco);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .morgano-lesson .file-list { 
+            list-style: none; 
+            padding: 0; 
+            margin: 0; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 1rem; 
+        }
+        
+        .morgano-lesson .file-item a { 
+            display: flex; 
+            align-items: center; 
+            gap: 1rem; 
+            padding: 1rem; 
+            border-radius: 8px; 
+            text-decoration: none; 
+            color: var(--texto-claro-principal); 
+            background-color: var(--fondo-pagina); 
+            transition: all var(--transition-speed) var(--transition-ease); 
+            border: 1px solid var(--gris-bordes);
+            position: relative;
+        }
+        
+        .morgano-lesson .file-item a::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: var(--menta-tech);
+            border-radius: 8px 0 0 8px;
+            transform: scaleY(0);
+            transition: transform var(--transition-speed) var(--transition-ease);
+        }
+        
+        .morgano-lesson .file-item a:hover { 
+            background-color: #2a3b4f;
+            transform: translateX(5px);
+            border-color: var(--menta-tech);
+        }
+        
+        .morgano-lesson .file-item a:hover::before {
+            transform: scaleY(1);
+        }
+        
+        .morgano-lesson .file-item a:focus-visible {
+            outline: 2px solid var(--menta-tech);
+            outline-offset: 2px;
+        }
+
+        .morgano-lesson .summary-content { 
+            line-height: 1.7; 
+            font-size: 1rem; 
+        }
+        
+        .morgano-lesson .summary-content p {
+            margin-bottom: 1rem;
+        }
+        
+        /* === CLASSES PANEL === */
+        .morgano-lesson .classes-panel {
+            background-color: var(--fondo-pagina);
+            border-left: 1px solid var(--gris-bordes);
+            padding: 1.5rem;
+            transition: transform var(--transition-speed) var(--transition-ease);
+        }
+        
+        .morgano-lesson .module-header h2 { 
+            font-family: var(--font-titulos); 
+            font-size: 1.2rem; 
+            margin: 0 0 0.75rem 0; 
+        }
+        
+        .morgano-lesson .module-progress p { 
+            font-size: 0.85rem; 
+            color: var(--texto-claro-secundario); 
+            margin: 0 0 0.5rem 0; 
+        }
+        
+        .morgano-lesson .progress-bar { 
+            width: 100%; 
+            background-color: var(--gris-bordes); 
+            border-radius: 99px; 
+            height: 8px; 
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .morgano-lesson .progress-bar-inner { 
+            height: 100%; 
+            width: 0; 
+            background: var(--gradiente-tech-flow); 
+            border-radius: 99px; 
+            transition: width 0.8s var(--transition-ease);
+            position: relative;
+        }
+        
+        .morgano-lesson .progress-bar-inner::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .morgano-lesson .classes-list { 
+            list-style: none; 
+            margin: 1.5rem 0 0 0; 
+            padding: 0; 
+            position: relative; 
+        }
+        
+        .morgano-lesson .timeline {
+            position: absolute; 
+            left: 19px; 
+            top: 10px; 
+            bottom: 10px; 
+            width: 2px;
+            background-color: var(--gris-bordes); 
+            z-index: 0;
+        }
+        
+        .morgano-lesson .class-item-link {
+            display: block; 
+            text-decoration: none; 
+            color: var(--texto-claro-principal);
+            padding: 0.75rem 0; 
+            position: relative;
+            transition: all var(--transition-speed) var(--transition-ease);
+        }
+        
+        .morgano-lesson .class-item {
+            display: grid; 
+            grid-template-columns: 40px 1fr; 
+            gap: 1rem; 
+            align-items: center;
+            border-radius: 8px; 
+            transition: all var(--transition-speed) var(--transition-ease);
+            padding: 0.5rem;
+        }
+        
+        .morgano-lesson .class-item-link:hover .class-item { 
+            background-color: rgba(255, 255, 255, 0.05); 
+        }
+        
+        .morgano-lesson .class-item-link.active .class-item { 
+            background-color: rgba(72, 229, 194, 0.1);
+            box-shadow: 0 0 0 1px var(--menta-tech);
+        }
+        
+        .morgano-lesson .class-item-link:focus-visible {
+            outline: 2px solid var(--menta-tech);
+            outline-offset: 2px;
+            border-radius: 8px;
+        }
+        
+        .morgano-lesson .number-circle {
+            width: 24px; 
+            height: 24px; 
+            border-radius: 50%; 
+            background-color: var(--gris-bordes);
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            font-size: 0.8rem; 
+            font-weight: 600; 
+            color: var(--texto-claro-secundario);
+            margin: 0 auto;
+            transition: all var(--transition-speed) var(--transition-ease);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .morgano-lesson .class-item-link.completed .number-circle { 
+            background-color: var(--verde-principal); 
+            color: var(--blanco);
+            box-shadow: 0 0 0 3px rgba(32, 128, 124, 0.2);
+        }
+        
+        .morgano-lesson .class-item-link.completed .class-info h3 { 
+            color: var(--texto-claro-secundario); 
+        }
+        
+        .morgano-lesson .class-item-link.completed:hover .class-info h3 { 
+            color: var(--texto-claro-principal); 
+        }
+        
+        .morgano-lesson .class-item-link.active .number-circle { 
+            border: 2px solid var(--menta-tech); 
+            background-color: var(--texto-oscuro-fondo);
+            box-shadow: 0 0 0 3px rgba(72, 229, 194, 0.2);
+        }
+        
+        .morgano-lesson .class-info h3 { 
+            font-family: var(--font-titulos); 
+            font-size: 1rem; 
+            font-weight: 500; 
+            margin: 0 0 0.25rem 0;
+            transition: color var(--transition-speed) var(--transition-ease);
+        }
+        
+        .morgano-lesson .class-item-link.active .class-info h3 { 
+            color: var(--menta-tech); 
+            font-weight: 600;
+        }
+
+        .morgano-lesson .class-item-link.locked { 
+            cursor: not-allowed; 
+        }
+        
+        .morgano-lesson .class-item-link.locked .class-item { 
+            opacity: 0.5; 
+        }
+        
+        .morgano-lesson .class-item-link.locked:hover .class-item { 
+            background-color: transparent; 
+        }
+        
+        .morgano-lesson .class-item-link.locked .number-circle { 
+            background-color: var(--gris-bordes); 
+        }
+		
+		/* === MODAL === */
+        .morgano-lesson .modal-overlay {
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(4px);
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            z-index: 1000;
+            opacity: 0; 
+            visibility: hidden; 
+            transition: opacity var(--transition-speed) var(--transition-ease), 
+                        visibility var(--transition-speed) var(--transition-ease);
+        }
+        
+        .morgano-lesson .modal-overlay.visible { 
+            opacity: 1; 
+            visibility: visible; 
+        }
+        
+        .morgano-lesson .modal-content {
+            background-color: var(--texto-oscuro-fondo); 
+            padding: 2rem; 
+            border-radius: 12px;
+            border: 1px solid var(--gris-bordes); 
+            width: 90%; 
+            max-width: 450px; 
+            text-align: center;
+            transform: scale(0.9) translateY(20px); 
+            transition: transform var(--transition-speed) var(--transition-ease);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        
+        .morgano-lesson .modal-overlay.visible .modal-content { 
+            transform: scale(1) translateY(0); 
+        }
+        
+        .morgano-lesson .modal-content h3 { 
+            font-family: var(--font-titulos); 
+            margin: 0.5rem 0 1.5rem 0; 
+        }
+        
+        .morgano-lesson .modal-content textarea { 
+            width: 100%; 
+            background-color: #2a3b4f; 
+            border: 1px solid var(--gris-bordes); 
+            border-radius: 8px; 
+            padding: 1rem; 
+            color: var(--texto-claro-principal); 
+            font-family: var(--font-cuerpo); 
+            resize: vertical; 
+            min-height: 100px; 
+            margin: 1rem 0 1.5rem 0; 
+            transition: border-color var(--transition-speed) var(--transition-ease);
+            font-size: 0.95rem;
+        }
+        
+        .morgano-lesson .modal-content textarea:focus {
+            outline: none;
+            border-color: var(--menta-tech);
+            box-shadow: 0 0 0 3px rgba(72, 229, 194, 0.1);
+        }
+        
+        .morgano-lesson .modal-actions { 
+            display: flex; 
+            gap: 1rem; 
+        }
+        
+        .morgano-lesson .modal-btn { 
+            flex: 1; 
+        }
+
+        /* === VALIDACIÓN === */
+        .morgano-lesson textarea.error {
+            border-color: var(--error);
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        /* === SKELETON LOADER === */
+        @keyframes skeleton-loading { 
+            0% { background-color: #2c3a47; } 
+            50% { background-color: #3e4c5a; } 
+            100% { background-color: #2c3a47; } 
+        }
+        
+        .skeleton { 
+            animation: skeleton-loading 1.5s infinite ease-in-out; 
+            background-color: #2c3a47; 
+            border-radius: 8px; 
+        }
+        
+        .skeleton-text { 
+            height: 20px; 
+            margin-bottom: 10px; 
+            border-radius: 4px; 
+        }
+        
+        .skeleton-video { 
+            padding-bottom: 56.25%; 
+            height: 0; 
+            margin-bottom: 1rem; 
+        }
+        
+        .skeleton-card { 
+            padding: 2rem; 
+            margin-bottom: 2rem; 
+        }
+        
+        .skeleton-list-item { 
+            display: flex; 
+            gap: 1rem; 
+            align-items: center; 
+            padding: 0.75rem 0; 
+        }
+        
+        .skeleton-circle { 
+            width: 24px; 
+            height: 24px; 
+            border-radius: 50%; 
+            flex-shrink: 0; 
+        }
+
+        /* === TOAST NOTIFICATIONS === */
+        .morgano-lesson .toast-container {
+            position: fixed;
+            top: calc(var(--header-h) + 1rem);
+            right: 1rem;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            pointer-events: none;
+        }
+        
+        .morgano-lesson .toast {
+            background: var(--texto-oscuro-fondo);
+            border: 1px solid var(--gris-bordes);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            transform: translateX(400px);
+            opacity: 0;
+            transition: all var(--transition-speed) var(--transition-ease);
+            pointer-events: auto;
+            max-width: 350px;
+        }
+        
+        .morgano-lesson .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        
+        .morgano-lesson .toast.success {
+            border-color: var(--success);
+        }
+        
+        .morgano-lesson .toast.error {
+            border-color: var(--error);
+        }
+        
+        .morgano-lesson .toast.warning {
+            border-color: var(--warning);
+        }
+        
+        .morgano-lesson .toast-icon {
+            flex-shrink: 0;
+        }
+        
+        .morgano-lesson .toast.success .toast-icon {
+            color: var(--success);
+        }
+        
+        .morgano-lesson .toast.error .toast-icon {
+            color: var(--error);
+        }
+        
+        .morgano-lesson .toast.warning .toast-icon {
+            color: var(--warning);
+        }
+        
+        .morgano-lesson .toast-message {
+            flex: 1;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        /* === LOADING INDICATOR === */
+        .morgano-lesson .loading-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .morgano-lesson .loading-indicator.visible {
+            display: flex;
+        }
+        
+        .morgano-lesson .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid var(--gris-bordes);
+            border-top-color: var(--menta-tech);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* === RESPONSIVE DESIGN === */
+        .morgano-lesson .panel-overlay,
+        .morgano-lesson .mobile-nav-container {
+            display: none;
+        }
+
+        @media (max-width: 1024px) {
+            .morgano-lesson .lesson-body { 
+                grid-template-columns: 1fr; 
+                position: relative;
+            }
+            
+            .morgano-lesson .classes-panel {
+                position: fixed;
+                top: var(--header-h);
+                right: 0;
+                width: var(--classes-panel-width);
+                max-width: 85%;
+                height: calc(100svh - var(--header-h));
+                z-index: 50;
+                transform: translateX(100%);
+                border-left: 1px solid var(--gris-bordes);
+                background-color: var(--fondo-pagina);
+                box-shadow: -10px 0 25px rgba(0,0,0,0);
+                transition: transform var(--transition-speed) var(--transition-ease),
+                            box-shadow var(--transition-speed) var(--transition-ease);
+            }
+            
+            .morgano-lesson .lesson-body.classes-open .classes-panel {
+                transform: translateX(0);
+                box-shadow: -10px 0 25px rgba(0,0,0,0.3);
+            }
+            
+            .morgano-lesson #toggle-classes-btn { 
+                display: inline-flex; 
+            }
+            
+            .morgano-lesson .panel-overlay {
+                display: block;
+                position: fixed;
+                top: var(--header-h);
+                left: 0;
+                width: 100%;
+                height: calc(100svh - var(--header-h));
+                background-color: rgba(0,0,0,0.5);
+                backdrop-filter: blur(2px);
+                z-index: 49;
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity var(--transition-speed) var(--transition-ease), 
+                            visibility var(--transition-speed) var(--transition-ease);
+            }
+            
+            .morgano-lesson .lesson-body.classes-open .panel-overlay {
+                opacity: 1;
+                visibility: visible;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .morgano-lesson .page-container { 
+                grid-template-columns: 1fr; 
+            }
+            
+            .morgano-lesson .left-sidebar { 
+                display: none; 
+            }
+            
+            .morgano-lesson .main-content { 
+                padding: 1.5rem; 
+            }
+            
+            .morgano-lesson .lesson-header { 
+                padding: 1rem 1.5rem; 
+            }
+            
+            .morgano-lesson #lesson-title { 
+                font-size: 1.3rem; 
+            }
+            
+            .morgano-lesson .lesson-header .lesson-navigation-btns { 
+                display: none; 
+            }
+            
+            .morgano-lesson .mobile-nav-container {
+                display: flex;
+                flex-direction: column;
+                gap: 1rem;
+                margin-top: 1.5rem;
+                border-top: 1px solid var(--gris-bordes);
+                padding-top: 1.5rem;
+                margin-bottom: 1.5rem;
+            }
+            
+            .morgano-lesson .mobile-nav-top-row {
+                display: grid;
+                grid-template-columns: 1fr 1fr 1fr;
+                gap: 0.75rem;
+            }
+            
+            .morgano-lesson .mobile-nav-top-row .nav-btn {
+                padding: 0.6rem;
+            }
+            
+            .morgano-lesson .mobile-nav-top-row .nav-btn span {
+                display: none;
+            }
+            
+            .morgano-lesson .nav-btn.killer.banqueo-mobile {
+                flex-direction: column;
+                gap: 0.25rem;
+                padding: 0.5rem;
+            }
+            
+            .morgano-lesson .nav-btn.killer.banqueo-mobile span {
+                display: inline-block;
+                font-size: 0.65rem;
+                font-weight: 500;
+                line-height: 1;
+            }
+            
+            .morgano-lesson .toast-container {
+                left: 1rem;
+                right: 1rem;
+            }
+            
+            .morgano-lesson .toast {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 540px) {
+            .morgano-lesson .lesson-header {
+                grid-template-columns: 1fr auto;
+                grid-template-areas: "title actions" "toggle toggle";
+                row-gap: 1rem;
+            }
+            
+            .morgano-lesson .lesson-title-area { 
+                grid-area: title; 
+            }
+            
+            .morgano-lesson .lesson-header .lesson-navigation-btns { 
+                display: none; 
+            }
+            
+            .morgano-lesson .lesson-header > div:last-child { 
+                grid-area: actions; 
+            } 
+            
+            .morgano-lesson #toggle-classes-btn { 
+                grid-area: toggle; 
+                justify-self: stretch; 
+            }
+
+            .morgano-lesson .nav-btn span { 
+                display: none; 
+            }
+            
+            .morgano-lesson .nav-btn { 
+                padding: 0.6rem; 
+            }
+            
+            .morgano-lesson .nav-btn.primary span, 
+            .morgano-lesson .nav-btn.finish-btn span,
+            .morgano-lesson #toggle-classes-btn span { 
+                display: inline; 
+            }
+            
+            .morgano-lesson .nav-btn.primary, 
+            .morgano-lesson .nav-btn.finish-btn { 
+                padding: 0.6rem 1rem; 
+            }
+        }
+
+        /* === WORDPRESS OVERRIDES === */
+        .morgano-lesson h1, .morgano-lesson h2, .morgano-lesson h3, .morgano-lesson h4 {
+            color: var(--blanco) !important;
+            font-family: var(--font-titulos) !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            line-height: 1.3 !important;
+        }
+        
+        .morgano-lesson #lesson-title {
+            font-size: 1.5rem !important;
+            margin-bottom: 0.25rem !important;
+        }
+        
+        .morgano-lesson .content-card h2 {
+            font-size: 1.25rem !important;
+            margin-bottom: 1.5rem !important;
+        }
+        
+        .morgano-lesson p, .morgano-lesson li {
+            color: var(--texto-claro-principal) !important;
+            font-family: var(--font-cuerpo) !important;
+        }
+        
+        .morgano-lesson a {
+            color: var(--menta-tech) !important;
+        }
+
+        /* === UTILITY CLASSES === */
+        .morgano-lesson .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+        
+        .morgano-lesson .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="morgano-lesson"> 
+    <div class="page-container">
+        <!-- LEFT SIDEBAR -->
+        <nav class="left-sidebar" role="navigation" aria-label="Navegación principal">
+            <a href="/morganoboard" class="logo" aria-label="Ir al dashboard">
+                <img src="https://i.ibb.co/Sw432PWW/Icono-Verde.png" alt="MorganoMedic" loading="lazy">
+            </a>
+            <div class="sidebar-nav">
+				<a href="/morganoboard" class="sidebar-btn" title="Inicio" aria-label="Ruta de Aprendizaje">
+                    <i data-feather="home" aria-hidden="true"></i>
+                </a>
+                <a href="/cursosmg" class="sidebar-btn active" title="Ruta de Aprendizaje" aria-label="Ruta de Aprendizaje">
+                    <i data-feather="map" aria-hidden="true"></i>
+                </a>
+                <a href="/simulacros" class="sidebar-btn" title="Simulacros" aria-label="Simulacros">
+                    <i data-feather="edit-3" aria-hidden="true"></i>
+                </a>
+                <a href="/banqueos" class="sidebar-btn" title="Banqueos" aria-label="Banqueos">
+                    <i data-feather="target" aria-hidden="true"></i>
+                </a>
+                <a href="/perfil" class="sidebar-btn" title="Mi Perfil" aria-label="Mi Perfil">
+                    <i data-feather="user" aria-hidden="true"></i>
+                </a>
+            </div>
+        </nav>
+
+        <!-- MAIN WRAPPER -->
+        <div class="main-wrapper">
+            <!-- HEADER -->
+            <header class="lesson-header" role="banner">
+                <div class="lesson-title-area">
+                    <div>
+                        <p id="lesson-breadcrumb" class="breadcrumb" aria-label="Navegación">
+                            <span>Cargando...</span>
+                        </p>
+                        <h1 id="lesson-title">Cargando Título de la Lección</h1>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <button id="toggle-classes-btn" class="nav-btn secondary" 
+                            aria-expanded="false" 
+                            aria-controls="right-col"
+                            aria-label="Ver lista de clases">
+                        <i data-feather="sidebar" aria-hidden="true"></i>
+                        <span>Ver Clases</span>
+                    </button>
+                    <div class="lesson-navigation-btns">
+                        <button id="report-class-btn" class="nav-btn report-btn js-report-btn" 
+                                title="Reportar un problema"
+                                aria-label="Reportar un problema con esta clase">
+                            <i data-feather="flag" aria-hidden="true"></i>
+                            <span>Reportar</span>
+                        </button>
+                        <a id="prev-lesson-btn" href="#" class="nav-btn secondary" 
+                           title="Clase Anterior"
+                           aria-label="Ir a la clase anterior">
+                            <i data-feather="arrow-left" aria-hidden="true"></i>
+                            <span>Anterior</span>
+                        </a>
+                        <a id="banqueo-btn" href="#" class="nav-btn killer" 
+                           title="BanqueoKiller"
+                           aria-label="Ir a BanqueoKiller">
+                            <i data-feather="zap" aria-hidden="true"></i>
+                            <span>BanqueoKiller</span>
+                        </a>
+                        <a id="next-lesson-btn" href="#" class="nav-btn primary" 
+                           title="Siguiente Clase"
+                           aria-label="Ir a la siguiente clase">
+                            <span>Siguiente</span>
+                            <i data-feather="arrow-right" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+            </header>
+
+            <!-- LESSON BODY -->
+            <div class="lesson-body" id="lesson-body">
+                <div class="panel-overlay" aria-hidden="true"></div>
+                
+                <!-- MAIN CONTENT -->
+                <main class="main-content" id="main-content-area" role="main">
+                    <div id="content-placeholder"></div>
+                </main>
+                
+                <!-- CLASSES PANEL -->
+                <aside class="classes-panel" id="right-col" 
+                       aria-label="Clases del módulo"
+                       role="complementary">
+                    <div id="module-placeholder"></div>
+                </aside>
+            </div>
+        </div>
+    </div>
+    
+    <!-- REPORT MODAL -->
+    <div id="report-modal" class="modal-overlay" 
+         role="dialog" 
+         aria-modal="true" 
+         aria-labelledby="report-title"
+         aria-describedby="report-desc">
+        <div class="modal-content">
+            <i data-feather="flag" aria-hidden="true" style="margin-bottom: 0.5rem;"></i>
+            <h3 id="report-title">Reportar clase</h3>
+            <p id="report-desc" style="color: var(--texto-claro-secundario); margin-top: -1rem; margin-bottom: 1.5rem;">
+                Cuéntanos por qué reportas esta clase.
+            </p>
+            <textarea id="report-reason" 
+                      placeholder="Motivo del reporte" 
+                      maxlength="280" 
+                      aria-describedby="report-desc"
+                      aria-label="Describe el motivo del reporte"></textarea>
+            <div class="modal-actions">
+                <button id="cancel-report-btn" class="nav-btn secondary modal-btn">
+                    Cancelar
+                </button>
+                <button id="confirm-report-btn" class="nav-btn primary modal-btn">
+                    Reportar
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- TOAST CONTAINER -->
+    <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+    
+    <!-- TEMPLATES -->
+    <template id="main-content-skeleton">
+        <div class="skeleton skeleton-video" aria-label="Cargando video"></div>
+        <div class="skeleton-card skeleton">
+            <div class="skeleton-text" style="width: 40%; margin-bottom: 1.5rem;"></div>
+            <div class="skeleton-text" style="width: 90%;"></div>
+            <div class="skeleton-text" style="width: 80%;"></div>
+        </div>
+    </template>
+    
+    <template id="module-skeleton">
+        <div class="skeleton-text" style="width: 60%; height: 24px; margin-bottom: 1rem;"></div>
+        <div class="skeleton-text" style="width: 40%; height: 16px; margin-bottom: 0.5rem;"></div>
+        <div class="skeleton" style="height: 8px; border-radius: 99px; margin-bottom: 1.5rem;"></div>
+        <ul class="classes-list">
+            <li class="skeleton-list-item">
+                <div class="skeleton skeleton-circle"></div>
+                <div class="skeleton-text skeleton" style="flex:1; margin-bottom:0;"></div>
+            </li>
+            <li class="skeleton-list-item">
+                <div class="skeleton skeleton-circle"></div>
+                <div class="skeleton-text skeleton" style="flex:1; margin-bottom:0;"></div>
+            </li>
+            <li class="skeleton-list-item">
+                <div class="skeleton skeleton-circle"></div>
+                <div class="skeleton-text skeleton" style="flex:1; margin-bottom:0;"></div>
+            </li>
+            <li class="skeleton-list-item">
+                <div class="skeleton skeleton-circle"></div>
+                <div class="skeleton-text skeleton" style="flex:1; margin-bottom:0;"></div>
+            </li>
+        </ul>
+    </template>
+
+    <template id="main-content-template">
+        <div class="video-player-container" id="video-container"></div>
+        <div class="mobile-nav-container">
+            <div class="mobile-nav-top-row">
+                <a id="mobile-prev-lesson-btn" href="#" class="nav-btn secondary" 
+                   title="Clase Anterior" aria-label="Ir a la clase anterior">
+                    <i data-feather="arrow-left" aria-hidden="true"></i>
+                    <span>Anterior</span>
+                </a>
+                <button id="mobile-report-class-btn" class="nav-btn report-btn js-report-btn" 
+                        title="Reportar un problema" aria-label="Reportar un problema">
+                    <i data-feather="flag" aria-hidden="true"></i>
+                    <span>Reportar</span>
+                </button>
+                <a id="mobile-next-lesson-btn" href="#" class="nav-btn primary" 
+                   title="Siguiente Clase" aria-label="Ir a la siguiente clase">
+                    <i data-feather="arrow-right" aria-hidden="true"></i>
+                    <span>Siguiente</span>
+                </a>
+            </div>
+            <a id="mobile-banqueo-btn" href="#" class="nav-btn killer banqueo-mobile" 
+               title="BanqueoKiller" aria-label="Ir a BanqueoKiller">
+                <i data-feather="zap" aria-hidden="true"></i>
+                <span>BanqueoKiller</span>
+            </a>
+        </div>
+        <div class="content-card" id="files-widget">
+            <h2><i data-feather="file-text" aria-hidden="true"></i>Archivos de la Clase</h2>
+            <ul id="file-list" class="file-list"></ul>
+        </div>
+        <div class="content-card" id="guides-widget" style="display: none;">
+            <h2><i data-feather="book-open" aria-hidden="true"></i>Guías de Estudio</h2>
+            <ul id="guide-list" class="file-list"></ul>
+        </div>
+        <div class="content-card" id="summary-widget">
+            <h2><i data-feather="info" aria-hidden="true"></i>Resumen</h2>
+            <div id="summary-content" class="summary-content"></div>
+        </div>
+    </template>
+    
+    <template id="module-template">
+        <div class="module-header">
+            <h2 id="module-title"></h2>
+            <div class="module-progress">
+                <p id="module-progress-text"></p>
+                <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div class="progress-bar-inner" id="module-progress-bar"></div>
+                </div>
+            </div>
+        </div>
+        <ul class="classes-list" id="classes-list" role="navigation" aria-label="Lista de clases">
+            <div class="timeline" aria-hidden="true"></div>
+        </ul>
+    </template>
+	
+	<script>
+        // =========================================================================
+        // MORGANOMEDIC LECCIÓN v3.0 - JavaScript Mejorado
+        // =========================================================================
+        
+        (function() {
+            'use strict';
+            
+            // === CONFIGURACIÓN Y SUPABASE ===
+            // === 1. CONFIGURACIÓN ===
+            const CONFIG = {
+                // ... tus credenciales de Supabase se quedan igual ...
+                SUPABASE_URL: 'https://julvopsuooinryzugwws.supabase.co',
+                SUPABASE_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp1bHZvcHN1b29pbnJ5enVnd3dzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM2NjM2NzgsImV4cCI6MjA3OTIzOTY3OH0.60LByxBPXlT3seGc-Xt7zAJDHcPXp7sHuQJCDUgsNho',
+
+                // AGREGA ESTA LÍNEA (Tu Micro-Servicio):
+                RENDER_SERVICE_URL: 'https://script.google.com/macros/s/AKfycbyvG4gMJk8ggNDvB3vXu9PxneKpLJcs_9OD1qDxtp9UdoVFrizopQgeg7NLDQRLNq-K/exec',
+
+                // ... el resto de tu config se queda igual ...
+                CACHE_VERSION: 'v3.5-secure', // (Opcional: cambia la versión para limpiar caché vieja)
+                PREFETCH_DELAY: 2000,
+                TOAST_DURATION: 4000,
+                DEBOUNCE_DELAY: 150
+            };
+
+            // Inicializar Cliente
+            const supabase = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+
+            // Helper para buscar ID de usuario por email (necesario para RPCs)
+            const getUserId = async (email) => {
+                const { data } = await supabase.from('profiles').select('id').eq('email', email).single();
+                return data?.id;
+            };
+
+            // === HELPER RPC (El cerebro de la conexión) ===
+            const callRPC = async (rpcName, params = {}) => {
+                try {
+                    console.log(`[RPC] Calling ${rpcName}...`, params);
+                    const { data, error } = await supabase.rpc(rpcName, params);
+                    
+                    if (error) {
+                        console.error(`[RPC Error] ${rpcName}:`, error);
+                        return { success: false, message: 'Error de conexión con base de datos.' };
+                    }
+                    return data; 
+                } catch (e) {
+                    console.error(`[RPC Exception] ${rpcName}:`, e);
+                    return { success: false, message: e.message };
+                }
+            };
+            
+            // === ESTADO DE LA APLICACIÓN ===
+            const AppState = {
+                currentUser: null,
+                currentCursoId: null,
+                isLoading: false,
+                lastFocusElement: null,
+                keyboardNavigationEnabled: true
+            };
+            
+            // === UTILIDADES ===
+            const Utils = {
+                // Debounce para optimizar eventos
+                debounce(func, wait) {
+                    let timeout;
+                    return function executedFunction(...args) {
+                        const later = () => {
+                            clearTimeout(timeout);
+                            func(...args);
+                        };
+                        clearTimeout(timeout);
+                        timeout = setTimeout(later, wait);
+                    };
+                },
+                
+                // Throttle para eventos de scroll
+                throttle(func, limit) {
+                    let inThrottle;
+                    return function(...args) {
+                        if (!inThrottle) {
+                            func.apply(this, args);
+                            inThrottle = true;
+                            setTimeout(() => inThrottle = false, limit);
+                        }
+                    };
+                },
+                
+                // Sanitizar HTML para prevenir XSS
+                sanitizeHTML(str) {
+                    const temp = document.createElement('div');
+                    temp.textContent = str;
+                    return temp.innerHTML;
+                },
+                
+                // Formatear URLs
+                ensureHTTPS(url) {
+                    if (!url) return '';
+                    return url.startsWith('http') ? url : `https://${url}`;
+                },
+                
+                // Generar ID único
+                generateId() {
+                    return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+                },
+                
+                // Validar email
+                isValidEmail(email) {
+                    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+                }
+            };
+            
+            // === SISTEMA DE NOTIFICACIONES TOAST ===
+            const ToastSystem = {
+                container: null,
+                
+                init() {
+                    this.container = document.getElementById('toast-container');
+                    if (!this.container) {
+                        this.container = document.createElement('div');
+                        this.container.id = 'toast-container';
+                        this.container.className = 'toast-container';
+                        this.container.setAttribute('aria-live', 'polite');
+                        this.container.setAttribute('aria-atomic', 'true');
+                        document.querySelector('.morgano-lesson').appendChild(this.container);
+                    }
+                },
+                
+                show(message, type = 'success', duration = CONFIG.TOAST_DURATION) {
+                    if (!this.container) this.init();
+                    
+                    const toast = document.createElement('div');
+                    toast.className = `toast ${type}`;
+                    toast.setAttribute('role', 'alert');
+                    
+                    const iconMap = {
+                        success: 'check-circle',
+                        error: 'alert-circle',
+                        warning: 'alert-triangle',
+                        info: 'info'
+                    };
+                    
+                    toast.innerHTML = `
+                        <div class="toast-icon">
+                            <i data-feather="${iconMap[type] || 'info'}"></i>
+                        </div>
+                        <div class="toast-message">${Utils.sanitizeHTML(message)}</div>
+                    `;
+                    
+                    this.container.appendChild(toast);
+                    
+                    if (window.feather) {
+                        feather.replace({ 'stroke-width': 2.5 });
+                    }
+                    
+                    // Mostrar con animación
+                    requestAnimationFrame(() => {
+                        toast.classList.add('show');
+                    });
+                    
+                    // Auto-eliminar
+                    setTimeout(() => {
+                        toast.classList.remove('show');
+                        setTimeout(() => {
+                            if (toast.parentNode) {
+                                this.container.removeChild(toast);
+                            }
+                        }, 300);
+                    }, duration);
+                },
+                
+                success(message) { this.show(message, 'success'); },
+                error(message) { this.show(message, 'error', 5000); },
+                warning(message) { this.show(message, 'warning'); },
+                info(message) { this.show(message, 'info'); }
+            };
+            
+            // === GESTIÓN DE CACHÉ MEJORADA ===
+            const CacheManager = {
+                prefix: `morgano_${CONFIG.CACHE_VERSION}_`,
+                
+                set(key, data, ttl = null) {
+                    try {
+                        const item = {
+                            data: data,
+                            timestamp: Date.now(),
+                            ttl: ttl
+                        };
+                        localStorage.setItem(this.prefix + key, JSON.stringify(item));
+                        return true;
+                    } catch (e) {
+                        console.warn('Cache set failed:', e);
+                        this.cleanup();
+                        return false;
+                    }
+                },
+                
+                get(key) {
+                    try {
+                        const itemStr = localStorage.getItem(this.prefix + key);
+                        if (!itemStr) return null;
+                        
+                        const item = JSON.parse(itemStr);
+                        
+                        // Verificar TTL
+                        if (item.ttl && (Date.now() - item.timestamp) > item.ttl) {
+                            this.remove(key);
+                            return null;
+                        }
+                        
+                        return item.data;
+                    } catch (e) {
+                        console.warn('Cache get failed:', e);
+                        return null;
+                    }
+                },
+                
+                remove(key) {
+                    try {
+                        localStorage.removeItem(this.prefix + key);
+                    } catch (e) {
+                        console.warn('Cache remove failed:', e);
+                    }
+                },
+                
+                clear() {
+                    try {
+                        const keys = Object.keys(localStorage);
+                        keys.forEach(key => {
+                            if (key.startsWith(this.prefix)) {
+                                localStorage.removeItem(key);
+                            }
+                        });
+                    } catch (e) {
+                        console.warn('Cache clear failed:', e);
+                    }
+                },
+                
+                cleanup() {
+                    // Limpiar entradas antiguas si el almacenamiento está lleno
+                    try {
+                        const keys = Object.keys(localStorage);
+                        const entries = keys
+                            .filter(k => k.startsWith(this.prefix))
+                            .map(k => ({
+                                key: k,
+                                item: JSON.parse(localStorage.getItem(k))
+                            }))
+                            .sort((a, b) => a.item.timestamp - b.item.timestamp);
+                        
+                        // Eliminar el 25% más antiguo
+                        const toRemove = Math.ceil(entries.length * 0.25);
+                        entries.slice(0, toRemove).forEach(entry => {
+                            localStorage.removeItem(entry.key);
+                        });
+                    } catch (e) {
+                        console.warn('Cache cleanup failed:', e);
+                    }
+                }
+            };
+            
+            // === API CLIENT ===
+            const API = {
+               
+                // 1. OBTENER DETALLE DE LECCIÓN (Usando Supabase RPC)
+                async getLessonDetails(cursoId, userEmail) {
+                    const cacheKey = `lesson_${cursoId}`;
+                    const cached = CacheManager.get(cacheKey);
+                    
+                    // Función interna para ir a la BD
+                    const fetchFromDb = async () => {
+                        const userId = await getUserId(userEmail);
+                        // Llamamos a la función SQL #10
+                        const response = await callRPC('get_curso_detail', { 
+                            p_user_id: userId, 
+                            p_curso_id: cursoId 
+                        });
+                        // SQL #10 ya devuelve { success: true, data: { ... } }
+                        return response; 
+                    };
+
+                    if (cached) {
+                        // Estrategia: Mostrar caché y revalidar en fondo
+                        fetchFromDb().then(response => {
+                            if (response && response.success && JSON.stringify(response.data) !== JSON.stringify(cached)) {
+                                CacheManager.set(cacheKey, response.data, 3600000); // 1 hora
+                                console.log('Datos de lección actualizados en segundo plano');
+                            }
+                        });
+                        return { success: true, data: cached, fromCache: true };
+                    }
+                    
+                    // Si no hay caché, esperamos la respuesta
+                    const response = await fetchFromDb();
+                    if (response && response.success) {
+                        CacheManager.set(cacheKey, response.data, 3600000);
+                        return { success: true, data: response.data };
+                    }
+                    return { success: false, message: response?.message || 'Lección no encontrada' };
+                },
+                
+                // 2. OBTENER DATOS DEL MÓDULO (Reutilizando la lógica de Ruta)
+                async getModuleData(cursoId, userEmail) {
+                    // Usamos una clave de caché global para la estructura de cursos
+                    const cacheKey = `learning_path_${userEmail}`; 
+                    const cached = CacheManager.get(cacheKey);
+                    
+                    const fetchFromDb = async () => {
+                        const userId = await getUserId(userEmail);
+                        // Reutilizamos SQL #9: Trae todo con estados calculados (locked/completed)
+                        return await callRPC('get_cursos_list', { p_user_id: userId });
+                    };
+
+                    if (cached) {
+                        fetchFromDb().then(response => {
+                            if (response && response.success && JSON.stringify(response.data) !== JSON.stringify(cached)) {
+                                CacheManager.set(cacheKey, response.data, 3600000); 
+                            }
+                        });
+                        return { success: true, data: cached, fromCache: true };
+                    }
+                    
+                    const response = await fetchFromDb();
+                    if (response && response.success) {
+                        CacheManager.set(cacheKey, response.data, 3600000);
+                        return { success: true, data: response.data };
+                    }
+                    return { success: false, message: response?.message || 'Error al cargar temario' };
+                },
+                
+                async prefetchLesson(cursoId, userEmail) {
+                    const lessonKey = `lesson_${cursoId}`;
+                    const moduleKey = `module_${cursoId}`;
+                    
+                    if (CacheManager.get(lessonKey) && CacheManager.get(moduleKey)) {
+                        return; // Ya está en caché
+                    }
+                    
+                    
+                    const [lessonResponse, moduleResponse] = await Promise.all([
+                        this.getLessonDetails(cursoId, userEmail),
+                        this.getModuleData(cursoId, userEmail)
+                    ]);
+                    
+                    if (lessonResponse.success) {
+                        CacheManager.set(lessonKey, lessonResponse.data, 3600000);
+                    }
+                    if (moduleResponse.success) {
+                        CacheManager.set(moduleKey, moduleResponse.data, 1800000);
+                    }
+                },
+               
+                // NUEVO MÉTODO: SOLICITAR ACCESO SEGURO (Sustituye cualquier lógica anterior de drive)
+                async openSecureGuide(driveFileId) {
+                    try {
+                        // Usamos 'text/plain' para evitar el "preflight" OPTIONS que Google odia
+                        const response = await fetch(CONFIG.RENDER_SERVICE_URL, {
+                            method: 'POST',
+                            headers: {
+                                "Content-Type": "text/plain;charset=utf-8" 
+                            },
+                            body: JSON.stringify({
+                                action: 'getGuideAccess',
+                                fileId: driveFileId
+                            })
+                        });
+
+                        if (!response.ok) throw new Error('Error de red al conectar con Google');
+                        return await response.json();
+                    } catch (error) {
+                        console.error('Error Secure Service:', error);
+                        // Devolvemos un objeto de error controlado para que la UI no se rompa
+                        return { success: false, message: 'No se pudo conectar con el servidor de seguridad.' };
+                    }
+                },
+
+    
+                
+               // 3. COMPLETAR LECCIÓN (SQL #14)
+                async completeLesson(cursoId, userEmail) {
+                    const userId = await getUserId(userEmail);
+                    
+                    const response = await callRPC('complete_lesson', { 
+                        p_user_id: userId, 
+                        p_curso_id: cursoId 
+                    });
+
+                    if (response && response.success) {
+                        // Limpiamos caché para que al volver se vea actualizado
+                        CacheManager.remove(`module_${cursoId}`); // Limpia el módulo actual
+                        // Opcional: Limpiar caché de dashboard si se usara clave global
+                        return response;
+                    }
+                    return { success: false, message: response?.message || 'Error al guardar progreso' };
+                },
+
+                // 4. REPORTAR PROBLEMA (Nueva SQL create_class_report)
+                async reportIssue(data) {
+                    const userId = await getUserId(data.userEmail);
+                    
+                    const response = await callRPC('create_class_report', {
+                        p_user_id: userId,
+                        p_curso_id: data.cursoId,
+                        p_mensaje: data.description
+                    });
+                    
+                    return response || { success: false, message: 'Error al enviar reporte' };
+                },
+                
+                
+            };
+            
+            // === RENDERIZADO ===
+            const Renderer = {
+                renderSkeletons(type) {
+                    if (type === 'lesson' || !type) {
+                        const contentPlaceholder = document.getElementById('content-placeholder');
+                        const skeletonTemplate = document.getElementById('main-content-skeleton');
+                        if (contentPlaceholder && skeletonTemplate) {
+                            contentPlaceholder.innerHTML = '';
+                            contentPlaceholder.appendChild(skeletonTemplate.content.cloneNode(true));
+                        }
+                    }
+                    if (type === 'module' || !type) {
+                        const modulePlaceholder = document.getElementById('module-placeholder');
+                        const skeletonTemplate = document.getElementById('module-skeleton');
+                        if (modulePlaceholder && skeletonTemplate) {
+                            modulePlaceholder.innerHTML = '';
+                            modulePlaceholder.appendChild(skeletonTemplate.content.cloneNode(true));
+                        }
+                    }
+                },
+                
+                renderLesson(data) {
+                    const contentPlaceholder = document.getElementById('content-placeholder');
+                    const template = document.getElementById('main-content-template');
+                    if (!contentPlaceholder || !template) return;
+                    
+                    contentPlaceholder.innerHTML = '';
+                    const content = template.content.cloneNode(true);
+                    contentPlaceholder.appendChild(content);
+                    
+                    // Actualizar título
+                    document.title = `${data.title} - MorganoMedic`;
+                    document.getElementById('lesson-title').textContent = data.title;
+                    document.getElementById('lesson-breadcrumb').innerHTML = `
+                        <i data-feather="book-open" aria-hidden="true"></i>
+                        <span>Clase • ${Utils.sanitizeHTML(data.area)}</span>
+                    `;
+                    
+                    // Video
+                    const videoContainer = document.getElementById('video-container');
+                    if (videoContainer && data.videoUrl) {
+                        videoContainer.innerHTML = `
+                            <iframe src="${Utils.ensureHTTPS(data.videoUrl)}" 
+                                    frameborder="0" 
+                                    allow="autoplay; fullscreen; picture-in-picture" 
+                                    allowfullscreen
+                                    title="Video de la lección"
+                                    loading="lazy"></iframe>
+                        `;
+                    }
+                    
+                    // Archivos
+                    this.renderFiles(data.files);
+                    
+                    // Guías
+                    this.renderGuides(data.guides);
+                    
+                    // Resumen
+                    this.renderSummary(data.summary);
+                    
+                    // Navegación
+                    this.setupNavigation(data);
+                    
+                    // Reemplazar iconos Feather
+                    if (window.feather) {
+                        feather.replace({ 'stroke-width': 2.5 });
+                    }
+                    
+                    // Prefetch siguiente lección
+                    if (data.navigation?.nextLessonId && AppState.currentUser) {
+                        setTimeout(() => {
+                            API.prefetchLesson(data.navigation.nextLessonId, AppState.currentUser.email);
+                        }, CONFIG.PREFETCH_DELAY);
+                    }
+                    
+                    // Animación de entrada
+                    contentPlaceholder.classList.add('fade-in');
+                },
+                
+                renderFiles(files) {
+                    const fileList = document.getElementById('file-list');
+                    const filesWidget = document.getElementById('files-widget');
+                    
+                    if (!fileList || !filesWidget) return;
+                    
+                    if (files && files.length > 0) {
+                        fileList.innerHTML = files.map(file => `
+                            <li class="file-item">
+                                <a href="${Utils.ensureHTTPS(file.url)}" 
+                                   target="_blank" 
+                                   rel="noopener noreferrer"
+                                   aria-label="Descargar ${Utils.sanitizeHTML(file.name)}">
+                                    <i data-feather="file-text" aria-hidden="true"></i>
+                                    <span>${Utils.sanitizeHTML(file.name)}</span>
+                                </a>
+                            </li>
+                        `).join('');
+                        filesWidget.style.display = 'block';
+                    } else {
+                        filesWidget.style.display = 'none';
+                    }
+                },
+                
+                // ... dentro de const Renderer = { ...
+
+                renderGuides(guides) {
+                    const list = document.getElementById('guide-list');
+                    const widget = document.getElementById('guides-widget');
+                    if (!list || !widget) return;
+
+                    if (guides && guides.length > 0) {
+                        // Limpiamos la lista
+                        list.innerHTML = guides.map(g => {
+                            // OJO: Aquí ocurre la magia.
+                            // No ponemos el link directo. Ponemos un disparador (onclick).
+                            // Asumimos que 'g.drive_file_id' y 'g.titulo_guia' vienen de Supabase.
+
+                            return `
+                                <li class="file-item">
+                                    <a href="#" 
+                                       onclick="window.LessonApp.handleGuideClick('${g.drive_file_id || g.driveFileId}', this); return false;"
+                                       class="guide-link">
+                                        <i data-feather="lock" class="icon-lock"></i>
+                                        <span>${Utils.sanitizeHTML(g.titulo_guia || g.title)}</span>
+                                    </a>
+                                </li>
+                            `;
+                        }).join('');
+
+                        widget.style.display = 'block';
+                        // Reinicializar iconos si usas Feather
+                        if (window.feather) feather.replace();
+                    } else {
+                        widget.style.display = 'none';
+                    }
+                },
+
+    
+                
+                renderSummary(summary) {
+                    const summaryContent = document.getElementById('summary-content');
+                    const summaryWidget = document.getElementById('summary-widget');
+                    
+                    if (!summaryContent || !summaryWidget) return;
+                    
+                    if (summary) {
+                        summaryContent.innerHTML = summary;
+                        summaryWidget.style.display = 'block';
+                    } else {
+                        summaryWidget.style.display = 'none';
+                    }
+                },
+                
+                setupNavigation(data) {
+                    const navData = data.navigation || {};
+                    
+                    // Función auxiliar para configurar botones
+                    const configureButtons = (selector, config) => {
+                        document.querySelectorAll(selector).forEach(btn => {
+                            if (config.href) {
+                                btn.href = config.href;
+                                btn.removeAttribute('aria-disabled');
+                            } else {
+                                btn.setAttribute('aria-disabled', 'true');
+                                btn.href = '#';
+                            }
+                            if (config.html) btn.innerHTML = config.html;
+                            if (config.className) btn.className = `nav-btn ${config.className}`;
+                            if (config.title) btn.title = config.title;
+                            if (config.ariaLabel) btn.setAttribute('aria-label', config.ariaLabel);
+                        });
+                    };
+                    
+                    // Botón Anterior
+                    configureButtons('[id*="prev-lesson-btn"]', {
+                        href: navData.prevLessonId ? `?cursoId=${navData.prevLessonId}` : null,
+                        ariaLabel: navData.prevLessonId ? 'Ir a la clase anterior' : 'No hay clase anterior'
+                    });
+                    
+                    // Botón Siguiente
+                    if (navData.nextLessonId) {
+                        if (navData.nextLessonStatus === 'locked') {
+                            configureButtons('[id*="next-lesson-btn"]', {
+                                href: '/precios',
+                                html: '<span>Mejorar Plan</span><i data-feather="star" aria-hidden="true"></i>',
+                                className: 'premium',
+                                title: 'Mejora tu plan para acceder',
+                                ariaLabel: 'Mejorar plan para desbloquear siguiente clase'
+                            });
+                        } else {
+                            configureButtons('[id*="next-lesson-btn"]', {
+                                href: `?cursoId=${navData.nextLessonId}`,
+                                html: '<span>Siguiente</span><i data-feather="arrow-right" aria-hidden="true"></i>',
+                                className: 'primary',
+                                title: 'Siguiente Clase',
+                                ariaLabel: 'Ir a la siguiente clase'
+                            });
+                        }
+                    } else {
+                        configureButtons('[id*="next-lesson-btn"]', {
+                            href: '/morganoboard',
+                            html: '<span>Finalizar Módulo</span><i data-feather="home" aria-hidden="true"></i>',
+                            className: 'finish-btn',
+                            title: 'Volver al inicio',
+                            ariaLabel: 'Finalizar módulo y volver al inicio'
+                        });
+                    }
+                    
+                    // Botón Banqueo
+                    document.querySelectorAll('[id*="banqueo-btn"]').forEach(btn => {
+                        if (data.banqueoUrl) {
+                            btn.style.display = 'inline-flex';
+                            btn.href = Utils.ensureHTTPS(data.banqueoUrl);
+                        } else {
+                            btn.style.display = 'none';
+                        }
+                    });
+                    
+                    if (window.feather) {
+                        feather.replace({ 'stroke-width': 2.5 });
+                    }
+                },
+                
+                renderModule(moduleData) {
+                    const modulePlaceholder = document.getElementById('module-placeholder');
+                    const template = document.getElementById('module-template');
+                    if (!modulePlaceholder || !template) return;
+
+                    modulePlaceholder.innerHTML = '';
+                    const content = template.content.cloneNode(true);
+                    modulePlaceholder.appendChild(content);
+
+                    document.getElementById('module-title').textContent = moduleData.title;
+
+                    const classesList = document.getElementById('classes-list');
+                    if (classesList) {
+                        const timelineDiv = '<div class="timeline" aria-hidden="true"></div>';
+                        const classItems = moduleData.classes.map((classData, index) => {
+                            const isActive = classData.id === moduleData.currentClassId;
+                            const statusClass = classData.status || 'unlocked';
+                            const isLocked = statusClass === 'locked';
+                            const isCompleted = statusClass === 'completed';
+                            
+                            let icon;
+                            if (isCompleted) {
+                                icon = '<i data-feather="check" aria-hidden="true"></i>';
+                            } else if (isLocked) {
+                                icon = '<i data-feather="lock" aria-hidden="true"></i>';
+                            } else {
+                                icon = index + 1;
+                            }
+                            
+                            const link = isLocked ? '#' : `?cursoId=${classData.id}`;
+                            const ariaLabel = isLocked 
+                                ? `Clase bloqueada: ${classData.title}` 
+                                : isActive 
+                                    ? `Clase actual: ${classData.title}` 
+                                    : `Ir a: ${classData.title}`;
+                            
+                            return `
+                                <li>
+                                    <a href="${link}" 
+                                       class="class-item-link ${isActive ? 'active' : ''} ${statusClass}"
+                                       aria-label="${Utils.sanitizeHTML(ariaLabel)}"
+                                       ${isActive ? 'aria-current="page"' : ''}
+                                       ${isLocked ? 'tabindex="-1"' : ''}>
+                                        <div class="class-item">
+                                            <div class="class-number">
+                                                <div class="number-circle">${icon}</div>
+                                            </div>
+                                            <div class="class-info">
+                                                <h3>${Utils.sanitizeHTML(classData.title)}</h3>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </li>
+                            `;
+                        }).join('');
+                        
+                        classesList.innerHTML = timelineDiv + classItems;
+                    }
+                    
+                    // Actualizar progreso
+                    const completedCount = moduleData.classes.filter(c => c.status === 'completed').length;
+                    const total = moduleData.classes.length;
+                    const progressPercent = total > 0 ? Math.round((completedCount / total) * 100) : 0;
+                    
+                    document.getElementById('module-progress-text').textContent = `${completedCount} de ${total} completadas`;
+                    
+                    const progressBar = document.getElementById('module-progress-bar');
+                    progressBar.style.width = `${progressPercent}%`;
+                    
+                    const progressBarContainer = progressBar.parentElement;
+                    progressBarContainer.setAttribute('aria-valuenow', progressPercent);
+                    progressBarContainer.setAttribute('aria-label', `Progreso del módulo: ${progressPercent}%`);
+
+                    if (window.feather) {
+                        feather.replace({ 'stroke-width': 2.5 });
+                    }
+                    
+                    modulePlaceholder.classList.add('fade-in');
+                }
+            };
+            
+            // === MANEJO DE MODAL ===
+            const ModalManager = {
+                modal: null,
+                textarea: null,
+                
+                init() {
+                    this.modal = document.getElementById('report-modal');
+                    this.textarea = document.getElementById('report-reason');
+                },
+                
+                open() {
+                    if (!this.modal) return;
+                    AppState.lastFocusElement = document.activeElement;
+                    this.modal.classList.add('visible');
+                    document.body.style.overflow = 'hidden';
+                    setTimeout(() => {
+                        if (this.textarea) this.textarea.focus();
+                    }, 100);
+                },
+                
+                close() {
+                    if (!this.modal) return;
+                    this.modal.classList.remove('visible');
+                    document.body.style.overflow = '';
+                    if (this.textarea) {
+                        this.textarea.value = '';
+                        this.textarea.classList.remove('error');
+                    }
+                    if (AppState.lastFocusElement) {
+                        AppState.lastFocusElement.focus();
+                    }
+                },
+                
+                async submit() {
+                    if (!this.textarea) return;
+                    
+                    const description = this.textarea.value.trim();
+                    if (!description) {
+                        this.textarea.classList.add('error');
+                        this.textarea.focus();
+                        ToastSystem.error('Por favor, describe el motivo del reporte');
+                        setTimeout(() => this.textarea.classList.remove('error'), 600);
+                        return;
+                    }
+                    
+                    // Deshabilitar botón mientras se envía
+                    const submitBtn = document.getElementById('confirm-report-btn');
+                    const originalText = submitBtn.textContent;
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Enviando...';
+                    
+                    const response = await API.reportIssue({
+                        userEmail: AppState.currentUser?.email || 'anónimo',
+                        cursoId: AppState.currentCursoId || '',
+                        description: description,
+                        url: location.href,
+                        userAgent: navigator.userAgent,
+                        timestamp: new Date().toISOString()
+                    });
+                    
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = originalText;
+                    
+                    if (response.success) {
+                        ToastSystem.success('¡Reporte enviado exitosamente!');
+                        this.close();
+                    } else {
+                        ToastSystem.error('Error al enviar el reporte. Intenta de nuevo.');
+                    }
+                }
+            };
+            
+            // === NAVEGACIÓN POR TECLADO ===
+            const KeyboardNav = {
+                init() {
+                    document.addEventListener('keydown', this.handleKeyPress.bind(this));
+                },
+                
+                handleKeyPress(e) {
+                    if (!AppState.keyboardNavigationEnabled) return;
+                    
+                    // Ignorar si el usuario está escribiendo
+                    const activeEl = document.activeElement;
+                    if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA')) {
+                        return;
+                    }
+                    
+                    switch(e.key) {
+                        case 'Escape':
+                            if (ModalManager.modal?.classList.contains('visible')) {
+                                ModalManager.close();
+                            } else if (document.getElementById('lesson-body')?.classList.contains('classes-open')) {
+                                document.getElementById('lesson-body').classList.remove('classes-open');
+                            }
+                            break;
+
+						case 'ArrowLeft':
+                            if (e.ctrlKey || e.metaKey) {
+                                e.preventDefault();
+                                const prevBtn = document.getElementById('prev-lesson-btn');
+                                if (prevBtn && prevBtn.getAttribute('aria-disabled') !== 'true') {
+                                    prevBtn.click();
+                                }
+                            }
+                            break;
+                            
+                        case 'ArrowRight':
+                            if (e.ctrlKey || e.metaKey) {
+                                e.preventDefault();
+                                const nextBtn = document.getElementById('next-lesson-btn');
+                                if (nextBtn && nextBtn.getAttribute('aria-disabled') !== 'true') {
+                                    nextBtn.click();
+                                }
+                            }
+                            break;
+                            
+                        case 'm':
+                        case 'M':
+                            if (e.ctrlKey || e.metaKey) {
+                                e.preventDefault();
+                                document.getElementById('toggle-classes-btn')?.click();
+                            }
+                            break;
+                            
+                        case 'r':
+                        case 'R':
+                            if (e.ctrlKey || e.metaKey) {
+                                e.preventDefault();
+                                ModalManager.open();
+                            }
+                            break;
+                    }
+                }
+            };
+            
+            // === GESTIÓN DE GUÍAS ===
+            // === GESTIÓN DE GUÍAS (ADAPTADO A TU BACKEND v1.0) ===
+            const GuideManager = {
+                async handleClick(driveFileId, linkElement) {
+                    // Feedback Visual
+                    const titleSpan = linkElement.querySelector('span');
+                    const originalText = titleSpan ? titleSpan.textContent : 'Guía';
+
+                    if (titleSpan) titleSpan.textContent = 'Generando vista web...';
+                    linkElement.style.opacity = '0.6';
+                    linkElement.style.pointerEvents = 'none';
+
+                    try {
+                        // 1. Pedimos permiso y TOKEN a tu Backend v1.0
+                        const response = await API.openSecureGuide(driveFileId);
+
+                        if (response.success && response.data && response.data.token) {
+
+                            // 2. Usamos el TOKEN para descargar el contenido HTML real
+                            // Esto evita la vista previa de Drive y obtiene el código de la web
+                            const fileContentResponse = await fetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`, {
+                                method: 'GET',
+                                headers: {
+                                    'Authorization': `Bearer ${response.data.token}`
+                                }
+                            });
+
+                            if (fileContentResponse.ok) {
+                                const htmlContent = await fileContentResponse.text();
+                                // 1. Inyectamos el título dentro del HTML para que la pestaña tenga nombre
+                                // Buscamos donde termina el <head> e insertamos el <title>
+                                const title = response.data.title || 'Guía de Estudio';
+                                const finalHtml = htmlContent.replace(
+                                    /<\/head>/i, 
+                                    `<title>${Utils.sanitizeHTML(title)}</title></head>`
+                                );
+
+                                // 2. Creamos un "Archivo Virtual" (Blob) con el contenido
+                                const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+
+                                // 3. Creamos una URL interna que apunta a ese archivo virtual
+                                // Esto generará algo como: blob:https://morganomedic.com/uuid-unico
+                                const blobUrl = URL.createObjectURL(blob);
+
+                                // 4. Abrimos esa URL
+                                const newWindow = window.open(blobUrl, '_blank');
+
+                                if (newWindow) {
+                                    ToastSystem.success('Web renderizada correctamente.');
+
+                                    // Limpieza de memoria (opcional pero recomendada)
+                                    newWindow.onload = () => {
+                                        // URL.revokeObjectURL(blobUrl); // Descomentar si quieres liberar memoria rapido, 
+                                        // pero a veces rompe la recarga de página en la nueva pestaña.
+                                    };
+                                } else {
+                                    ToastSystem.error('El navegador bloqueó la ventana emergente.');
+                                }    
+                               
+                            } else {
+                                // Fallback: Si falla la descarga directa, usamos tu embedUrl original
+                                console.warn("Fallo descarga directa, usando fallback");
+                                window.open(response.data.embedUrl, '_blank');
+                            }
+
+                        } else {
+                            ToastSystem.error(response.message || 'No se pudo obtener autorización.');
+                        }
+                    } catch (error) {
+                        console.error(error);
+                        ToastSystem.error('Error al procesar la guía.');
+                    } finally {
+                        // Restaurar botón
+                        if (titleSpan) titleSpan.textContent = originalText;
+                        linkElement.style.opacity = '1';
+                        linkElement.style.pointerEvents = 'auto';
+                    }
+                }
+            };
+            
+            // === CONTROLADOR DE EVENTOS ===
+            const EventController = {
+                init() {
+                    this.setupHeaderHeightObserver();
+                    this.setupClickHandlers();
+                    this.setupClassesPanelToggle();
+                  
+                },
+                
+                setupHeaderHeightObserver() {
+                    const header = document.querySelector('.lesson-header');
+                    if (!header) return;
+                    
+                    const updateHeight = () => {
+                        document.documentElement.style.setProperty('--header-h', `${header.offsetHeight}px`);
+                    };
+                    
+                    updateHeight();
+                    
+                    const resizeObserver = new ResizeObserver(Utils.debounce(updateHeight, CONFIG.DEBOUNCE_DELAY));
+                    resizeObserver.observe(header);
+                },
+                
+
+                setupClickHandlers() {
+                    document.addEventListener('click', (e) => {
+                        // 1. Modal de reporte
+                        if (e.target.closest('.js-report-btn')) {
+                            e.preventDefault();
+                            ModalManager.open();
+                            return;
+                        }
+
+                        if (e.target.closest('#cancel-report-btn')) {
+                            e.preventDefault();
+                            ModalManager.close();
+                            return;
+                        }
+
+                        if (e.target.closest('#confirm-report-btn')) {
+                            e.preventDefault();
+                            ModalManager.submit();
+                            return;
+                        }
+
+                        // Cerrar modal al hacer clic fuera
+                        if (e.target.id === 'report-modal') {
+                            ModalManager.close();
+                            return;
+                        }
+
+                    });
+                },
+
+                
+                setupClassesPanelToggle() {
+                    const toggleBtn = document.getElementById('toggle-classes-btn');
+                    const lessonBody = document.getElementById('lesson-body');
+                    const overlay = document.querySelector('.panel-overlay');
+                    
+                    if (!toggleBtn || !lessonBody) return;
+                    
+                    const toggle = () => {
+                        const isOpen = lessonBody.classList.toggle('classes-open');
+                        toggleBtn.setAttribute('aria-expanded', isOpen);
+                        
+                        if (isOpen) {
+                            // Enfocar primer elemento del panel
+                            setTimeout(() => {
+                                const firstLink = document.querySelector('.classes-panel .class-item-link:not(.locked)');
+                                if (firstLink) firstLink.focus();
+                            }, 100);
+                        }
+                    };
+                    
+                    toggleBtn.addEventListener('click', toggle);
+                    overlay?.addEventListener('click', toggle);
+                },
+                
+                
+                
+                
+            };
+            
+            // === CARGADOR DE DATOS ===
+            const DataLoader = {
+
+                async loadLesson(cursoId, userEmail) {
+                    Renderer.renderSkeletons('lesson');
+
+                    const response = await API.getLessonDetails(cursoId, userEmail);
+
+                    if (response.success) {
+                        Renderer.renderLesson(response.data);
+
+                        if (response.fromCache) {
+                            console.log('✓ Lección cargada desde caché');
+                        }
+
+                        // === NUEVA LÓGICA: COMPLETAR AL INGRESAR ===
+                        // Llamamos a la API silenciosamente (sin await para no bloquear la UI)
+                        console.log("Marcando clase como vista...");
+                        API.completeLesson(cursoId, userEmail).then(res => {
+                            if (res.success) {
+                                console.log('Progreso guardado automáticamente.');
+                                // Si quieres notificar insignias, puedes hacerlo aquí:
+                                if (res.newBadge) {
+                                    ToastSystem.success(`¡Insignia desbloqueada: ${res.newBadge.nombre}!`);
+                                }
+                                // Opcional: Actualizar visualmente el panel lateral si es necesario
+                                // Pero como ya cargó, mejor dejarlo así para no causar saltos.
+                            }
+                        });
+                        // ============================================
+
+                    } else {
+                        // ... (Tu manejo de errores original sigue igual) ...
+                        document.getElementById('content-placeholder').innerHTML = `
+                            <div class="content-card" style="text-align: center; padding: 3rem;">
+                                <i data-feather="alert-circle" style="width: 48px; height: 48px; color: var(--error); margin-bottom: 1rem;"></i>
+                                <h2>Error al cargar la lección</h2>
+                                <p style="color: var(--texto-claro-secundario); margin: 1rem 0 2rem;">
+                                    ${Utils.sanitizeHTML(response.message || 'Por favor, intenta de nuevo más tarde.')}
+                                </p>
+                                <button onclick="location.reload()" class="nav-btn primary">
+                                    <i data-feather="refresh-cw"></i>
+                                    <span>Reintentar</span>
+                                </button>
+                            </div>
+                        `;
+                        if (window.feather) feather.replace({ 'stroke-width': 2.5 });
+                        ToastSystem.error('Error al cargar la lección');
+                    }
+                },
+
+
+                
+                async loadModule(cursoId, userEmail) {
+                    Renderer.renderSkeletons('module');
+                    
+                    const response = await API.getModuleData(cursoId, userEmail);
+                    
+                    if (response.success) {
+                        // LOGICA DE FILTRADO: Buscar el área que contiene esta clase
+                        const allAreas = response.data.cursosPorArea; // Objeto { "Area 1": [...], "Area 2": [...] }
+                        let currentModuleClasses = null;
+                        let moduleTitle = '';
+
+                        // Iteramos las áreas para encontrar dónde está el cursoId actual
+                        for (const [areaName, classes] of Object.entries(allAreas)) {
+                            // Buscamos si el ID actual está en este array de clases
+                            if (classes.some(c => c.cursoId === cursoId)) {
+                                currentModuleClasses = classes;
+                                moduleTitle = areaName;
+                                break; // ¡Encontrado!
+                            }
+                        }
+
+                        if (currentModuleClasses) {
+                            // Formateamos los datos para el Renderer
+                            const formattedData = {
+                                title: moduleTitle,
+                                currentClassId: cursoId,
+                                classes: currentModuleClasses.map(c => ({
+                                    id: c.cursoId,
+                                    title: c.titulo,
+                                    status: c.status // 'locked', 'unlocked', 'completed' (Viene directo del SQL)
+                                }))
+                            };
+                            
+                            Renderer.renderModule(formattedData);
+                            if (response.fromCache) console.log('✓ Módulo cargado desde caché');
+                        } else {
+                            console.warn('El curso actual no se encontró en ninguna área del programa.');
+                            // Fallback visual si no se encuentra
+                            document.getElementById('module-placeholder').innerHTML = '<p style="padding:1rem; text-align:center">No se encontró el módulo.</p>';
+                        }
+                    } else {
+                        // Manejo de error igual al anterior...
+                        document.getElementById('module-placeholder').innerHTML = `<p class="error" style="padding:1rem">${response.message}</p>`;
+                    }
+                }
+            };
+            
+            // === INICIALIZACIÓN ===
+            const App = {
+                async init() {
+                    console.log('Iniciando MorganoMedic Lección v3.0');
+                    
+                    // Verificar usuario
+                    try {
+                        const userStr = localStorage.getItem('morganoUser');
+                        AppState.currentUser = userStr ? JSON.parse(userStr) : null;
+                    } catch (e) {
+                        console.error('Error parsing user data:', e);
+                        AppState.currentUser = null;
+                    }
+                    
+                    if (!AppState.currentUser) {
+                        console.warn('Usuario no autenticado, redirigiendo...');
+                        window.location.href = '/morganoboard';
+                        return;
+                    }
+                    
+                    // Verificar curso ID
+                    const params = new URLSearchParams(window.location.search);
+                    AppState.currentCursoId = params.get('cursoId');
+                    
+                    if (!AppState.currentCursoId) {
+                        console.warn('Curso ID no especificado, redirigiendo...');
+                        window.location.href = '/morganoboard';
+                        return;
+                    }
+                    
+                    // Inicializar componentes
+                    ToastSystem.init();
+                    ModalManager.init();
+                    KeyboardNav.init();
+                    EventController.init();
+                    
+                    // Cargar datos
+                    await Promise.all([
+                        DataLoader.loadLesson(AppState.currentCursoId, AppState.currentUser.email),
+                        DataLoader.loadModule(AppState.currentCursoId, AppState.currentUser.email)
+                    ]);
+                    
+                    // Inicializar iconos Feather
+                    if (window.feather) {
+                        feather.replace({ 'stroke-width': 2.5 });
+                    }
+                    
+                    console.log('Aplicación inicializada correctamente');
+                },
+                
+                // Exponer funciones globales necesarias
+                handleGuideClick(driveFileId, linkElement) {
+                    return GuideManager.handleClick(driveFileId, linkElement);
+                }
+            };
+            
+            // === INICIO DE LA APLICACIÓN ===
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', () => App.init());
+            } else {
+                App.init();
+            }
+            
+            // Exponer API global para callbacks inline
+            window.LessonApp = {
+                handleGuideClick: (driveFileId, element) => GuideManager.handleClick(driveFileId, element)
+            };
+            
+        })();
+    </script>
+</div>  
+</body>
+</html>

@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MorganoMedic | Método Killer</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Alpine.js v3 para el Menú Móvil (IMPORTANTE: Agregado del código original) -->
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.10/dist/cdn.min.js" defer></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+    tailwind.config = {
+      // DEFENSA: Prioridad máxima dentro del ID raíz
+      important: '#morgano-root', 
+      theme: {
+        extend: {
+          colors: {
+            // PALETA PREMIUM (Basada en el Código 1)
+            'mm-fondo-premium': '#13161C', /* Fondo Base */
+            'mm-gris-oscuro': '#1D2734',   /* Tarjetas */
+            'mm-verde-principal': '#20807C',
+            'mm-verde-menta': '#48E5C2',
+            'mm-azul-grad': '#00B4D8',
+            
+            // Colores Semánticos (Conservados para alertas Killer)
+            'mm-danger': '#FF4757',
+            'mm-gold': '#FFD700',
+          },
+          fontFamily: {
+            'sans': ['Inter', 'sans-serif'],
+            'heading': ['Poppins', 'sans-serif'],
+          },
+        },
+      },
+    }
+    </script>
+
+    <style>
+        /* DEFENSA: Reset Agresivo */
+        #morgano-root {
+            all: initial;
+            font-family: 'Inter', sans-serif;
+            width: 100%;
+            display: block;
+            box-sizing: border-box;
+            background-color: #13161C; /* Color base Premium */
+        }
+        
+        #morgano-root * {
+            box-sizing: border-box;
+        }
+
+        /* CORRECCIÓN: Asegurar que Alpine.js funcione dentro del Shadow/Root simulado */
+        [x-cloak] { display: none !important; }
+
+        /* ESTILOS DEL CÓDIGO 1 (Portados aquí) */
+        
+        /* 1. Fondo Hero Atmosférico */
+        #morgano-root .hero-bg {
+            background-color: transparent;
+            background-image: radial-gradient(circle at top right, rgba(32, 128, 124, 0.2), transparent 40%),
+                              radial-gradient(circle at bottom left, rgba(72, 229, 194, 0.15), transparent 50%);
+        }
+
+        /* 2. Degradado Tech Flow (Botones y Texto) */
+        #morgano-root .gradient-tech-flow {
+            background-image: linear-gradient(to right, #48E5C2, #00B4D8);
+        }
+        
+        /* 3. Degradado Deep Dive (Iconos) */
+        #morgano-root .gradient-deep-dive {
+            background-image: linear-gradient(120deg, #20807C, #48E5C2);
+        }
+
+        /* Texto con gradiente */
+        #morgano-root .text-gradient-premium {
+            background: linear-gradient(to right, #48E5C2, #00B4D8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Efectos Killer conservados */
+        #morgano-root .btn-glow:hover {
+            box-shadow: 0 0 20px rgba(72, 229, 194, 0.4);
+        }
+        #morgano-root .card-zoom:hover img {
+            transform: scale(1.05);
+        }
+        #morgano-root .bg-pattern {
+            background-image: radial-gradient(#ffffff 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.05;
+        }
+        
+                /* --- NUEVO ESTILO PARA LÍNEAS VERDES (1->2 y 2->3) --- */
+        .step-arrow::after {
+            content: '';
+            position: absolute;
+            background-color: #20807C; /* Color Verde mm-teal */
+            z-index: 0; /* Detrás del contenido si fuera necesario, o nivelado */
+        }
+
+        /* En Desktop: Línea horizontal hacia la derecha */
+        @media (min-width: 768px) {
+            .step-arrow::after {
+                top: 50%;
+                right: -1.5rem; /* Cubre exactamente el gap-6 (1.5rem) */
+                width: 1.5rem;
+                height: 4px; /* Grosor de la línea */
+                transform: translateY(-50%);
+            }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        #morgano-root .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+       /* En Mobile: Línea vertical hacia abajo */
+        @media (max-width: 767px) {
+            .step-arrow::after {
+                bottom: -1.5rem; /* Cubre el gap-6 vertical */
+                left: 50%;
+                width: 4px; /* Grosor de la línea */
+                height: 1.5rem;
+                transform: translateX(-50%);
+            }
+        }
+
+        /* Conector vertical especial para paso 3 a 4 (Mantenido) */
+        .vertical-connector {
+            position: relative;
+        }
+        .vertical-connector::before {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            width: 2px;
+            height: 3rem; /* Espacio hasta el paso 4 */
+            background: linear-gradient(to bottom, #20807C, #FF4757);
+            transform: translateX(-50%);
+            z-index: 0;
+        }
+    </style>
+</head>
+
+<body style="margin:0; padding:0; background-color: #13161C;">
+
+    <div id="morgano-root" class="antialiased overflow-x-hidden text-white w-full">
+
+        <!-- HEADER ORIGINAL IMPLEMENTADO (Con Alpine.js) -->
+        <header x-data="{ mobileMenuOpen: false }" class="bg-[#13161C]/90 backdrop-blur-lg shadow-md fixed top-0 left-0 right-0 z-50 border-b border-gray-800">
+            <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+                <a href="#">
+                    <img src="https://i.ibb.co/9k43qpSZ/Logo-Blanco.png" alt="Logo MorganoMedic" class="h-8 md:h-10 w-auto">
+                </a>
+                
+                <!-- Desktop Navigation -->
+                <nav class="hidden lg:flex items-center gap-8">
+                    <a href="#metodo" class="text-gray-300 hover:text-mm-verde-menta transition-colors no-underline text-sm font-medium">Nuestro Método</a>
+                    <a href="#precios" class="text-white hover:text-mm-verde-menta transition-colors no-underline text-sm font-medium">Planes</a>
+                    <a href="#doctores" class="text-white hover:text-mm-verde-menta transition-colors no-underline text-sm font-medium">Doctores</a>
+                    <a href="#resenas" class="text-gray-300 hover:text-mm-verde-menta transition-colors no-underline text-sm font-medium">Testimonios</a>
+                    <a href="#admision" class="text-gray-300 hover:text-mm-verde-menta transition-colors no-underline text-sm font-medium">Admisión</a>
+                </nav>
+
+                <!-- Desktop Buttons -->
+                <div class="hidden lg:flex items-center gap-4">
+                    <!-- CAMBIO 2: El botón de ingresar apunta a MorganoMedic.com/morganoboard -->
+                    <a href="https://MorganoMedic.com/morganoboard" class="gradient-tech-flow text-white font-bold py-2 px-5 rounded-lg shadow-md hover:scale-105 transition-transform no-underline text-sm">Ingresar</a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="lg:hidden">
+                    <button @click="mobileMenuOpen = !mobileMenuOpen" class="text-white focus:outline-none bg-transparent border-none cursor-pointer p-2">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <!-- Mobile Menu -->
+            <div x-show="mobileMenuOpen" @click.away="mobileMenuOpen = false" class="lg:hidden bg-[#13161C] border-t border-gray-800" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-75" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" style="display: none;">
+                <nav class="flex flex-col items-center gap-4 px-4 pt-2 pb-4">
+                    <a href="#metodo" @click="mobileMenuOpen = false" class="text-gray-300 hover:text-mm-verde-menta transition-colors py-2 no-underline">Nuestro Método</a>
+                    <a href="#precios" @click="mobileMenuOpen = false" class="text-white hover:text-mm-verde-menta transition-colors py-2 no-underline">Planes</a>
+                    <a href="#doctores" @click="mobileMenuOpen = false" class="text-white hover:text-mm-verde-menta transition-colors py-2 no-underline">Doctores</a>
+                    <a href="#resenas" @click="mobileMenuOpen = false" class="text-gray-300 hover:text-mm-verde-menta transition-colors py-2 no-underline">Testimonios</a>
+                    <!-- CAMBIO 2: El botón de ingresar apunta a MorganoMedic.com/morganoboard -->
+                    <a href="https://MorganoMedic.com/morganoboard" class="gradient-tech-flow text-white font-bold py-2 px-8 rounded-lg shadow-md hover:scale-105 transition-transform w-full text-center mt-2 no-underline">Ingresar</a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- HEADER: HERO CON FONDO PREMIUM -->
+        <header class="hero-bg relative pt-32 pb-20 px-4 text-center overflow-hidden min-h-[90vh] flex flex-col justify-center">
+            
+            <div class="relative z-10 max-w-6xl mx-auto flex flex-col items-center">
+                
+                <div class="inline-block px-4 py-1 mb-6 rounded-full bg-mm-danger/10 border border-mm-danger/50 text-mm-danger text-sm font-bold tracking-wide animate-pulse">
+                    &#128308; CONVOCATORIA GRUPO KILLER ABIERTA
+                </div>
+
+                <h1 class="text-4xl md:text-6xl lg:text-7xl font-heading font-extrabold leading-tight mb-6 tracking-tight uppercase text-white m-0">
+                    TU PLAZA PARA EL <br>
+                    <span class="text-mm-verde-menta">SERUMS 2026-I</span> EMPIEZA AQUÍ.
+                </h1>
+                
+                <p class="text-gray-300 font-bold text-lg md:text-xl max-w-3xl mx-auto mb-8 tracking-widest uppercase border-b-2 border-mm-verde-menta pb-2 inline-block">
+                    TE VAMOS A EXIGIR HASTA QUE OBTENGAS TU PLAZA REMUNERADA
+                </p>
+
+                <div class="flex flex-wrap justify-center gap-3 mb-10">
+                    <span class="px-4 py-2 rounded-full bg-mm-gris-oscuro border border-mm-verde-menta/30 text-mm-verde-menta text-sm font-bold flex items-center gap-2 shadow-lg shadow-mm-verde-menta/5">
+                        <i class="fa-solid fa-bolt"></i> Banqueo Intensivo
+                    </span>
+                    <span class="px-4 py-2 rounded-full bg-mm-gris-oscuro border border-mm-verde-menta/30 text-mm-verde-menta text-sm font-bold flex items-center gap-2 shadow-lg shadow-mm-verde-menta/5">
+                        <i class="fa-solid fa-video"></i> Clases en Vivo
+                    </span>
+                    <span class="px-4 py-2 rounded-full bg-mm-gris-oscuro border border-mm-verde-menta/30 text-mm-verde-menta text-sm font-bold flex items-center gap-2 shadow-lg shadow-mm-verde-menta/5">
+                        <i class="fa-solid fa-trophy"></i> Resultados Reales
+                    </span>
+                </div>
+
+                <!-- CAMBIO 3: Botón para incentivar a seguir revisando el contenido -->
+                <a href="#problema" class="gradient-tech-flow text-white font-bold text-lg px-10 py-5 rounded-full shadow-lg btn-glow hover:scale-105 transition-transform flex items-center justify-center gap-3 no-underline">
+                    DESCUBRE POR QUÉ ES DIFERENTE <i class="fa-solid fa-arrow-down"></i>
+                </a>
+
+            </div>
+        </header>
+
+        <!-- SECCIÓN: PROBLEMÁTICA (Fondo con overlay 20% como el original) - ID AGREGADO PARA NAVEGACIÓN -->
+        <section id="problema" class="py-24 bg-black/20 relative overflow-hidden border-t border-mm-gris-oscuro">
+            
+            <div class="container mx-auto px-4 max-w-6xl relative z-10">
+                
+                <h2 class="text-3xl md:text-5xl font-heading font-bold text-center mb-6 leading-tight text-white">
+                    <span class="text-mm-danger">¿Por qué con otras academias pierdes tu plaza?</span><br>
+                    
+                </h2>
+                
+                <p class="text-gray-400 text-center text-lg max-w-2xl mx-auto mb-16">
+                    La mayoría de academias siguen enseñando como si estuvieras en pregrado. <br>
+                    <span class="text-white font-semibold">Te llenan de teoría innecesaria</span> mientras tu competencia entrena para marcar claves.
+                </p>
+
+                <div class="grid md:grid-cols-3 gap-8 mb-16">
+                    <!-- Villano 1: El error de las Biblias -->
+                    <div class="bg-mm-dark/80 p-8 rounded-3xl border border-gray-800 hover:border-mm-danger/50 transition-all group hover:-translate-y-2 shadow-xl">
+                        <div class="w-16 h-16 bg-mm-danger/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-mm-danger/20 transition-colors">
+                            <i class="fa-solid fa-book-dead text-3xl text-mm-danger"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Horas y horas de Teoría</h3>
+                        <p class="text-gray-400 leading-relaxed text-sm">
+                            Te saturan con manuales densos y clases interminables que no van al grano. <strong class="text-white">Terminas agotado y con menos tiempo </strong>para lo que importa: banquear.
+                        </p>
+                    </div>
+
+                    <!-- Villano 2: Eres solo un número -->
+                    <div class="bg-mm-dark/80 p-8 rounded-3xl border border-gray-800 hover:border-mm-danger/50 transition-all group hover:-translate-y-2 shadow-xl">
+                        <div class="w-16 h-16 bg-mm-danger/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-mm-danger/20 transition-colors">
+                            <i class="fa-solid fa-user-slash text-3xl text-mm-danger"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Eres solo un número</h3>
+                        <p class="text-gray-400 leading-relaxed text-sm">
+                            Cobran tu matrícula y se olvidan de ti. Nadie revisa si estás estudiando, <strong class="text-white">si tienes dudas o si te rendiste a mitad de camino.</strong>
+                        </p>
+                    </div>
+
+                    <!-- Villano 3: Miedo a la Burocracia -->
+                    <div class="bg-mm-dark/80 p-8 rounded-3xl border border-gray-800 hover:border-mm-danger/50 transition-all group hover:-translate-y-2 shadow-xl">
+                        <div class="w-16 h-16 bg-mm-danger/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-mm-danger/20 transition-colors">
+                            <i class="fa-solid fa-file-circle-exclamation text-3xl text-mm-danger"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Clases recicladas</h3>
+                        <p class="text-gray-400 leading-relaxed text-sm">
+                            Te venden un ciclo "nuevo" pero reciclan clases del ENAM o de ciclos pasado. <strong class="text-white">Estudias información vencida y pierdes puntos claves.</strong>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="text-center max-w-3xl mx-auto bg-mm-gris-oscuro/50 p-6 rounded-2xl border border-mm-verde-menta/20 backdrop-blur-sm">
+                    <p class="text-lg md:text-xl text-gray-300 m-0">
+                        Deja el estudio tradicional de pregrado. Entrena para la guerra. <br>
+                        <span class="text-mm-verde-menta font-bold text-2xl mt-2 block">Bienvenido al Método KILLER.</span>
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECCIÓN: METODOLOGÍA (Fondo base) - ID AGREGADO PARA NAVEGACIÓN -->
+        <section id="metodo" class="py-24 bg-mm-fondo-premium relative overflow-hidden">
+            <!-- Efecto atmósfera sutil -->
+            <div class="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-l from-mm-verde-principal/5 to-transparent"></div>
+
+            <div class="container mx-auto px-4 max-w-6xl relative z-10">
+                <div class="text-center mb-16">
+                    <span class="text-mm-verde-menta font-bold tracking-widest uppercase text-sm">El Sistema Morgano</span>
+                    <h2 class="text-3xl md:text-5xl font-heading font-extrabold mt-2 text-white">
+                        TU RUTINA DE <span class="text-gradient-premium">ALTO RENDIMIENTO</span>
+                    </h2>
+                    <p class="text-gray-400 mt-4 max-w-2xl mx-auto">No estudiamos al azar. Seguimos un ciclo de aprendizaje diseñado para la retención.</p>
+                </div>
+
+                <!-- DIAGRAMA DE FLUJO -->
+                <div class="vertical-connector mb-12 relative">
+                    <div class="flex flex-col md:flex-row gap-6 justify-center items-stretch relative">
+                        
+                        <!-- PASO 1 -->
+                        <div class="flex-1 bg-mm-gris-oscuro border border-gray-700 rounded-2xl p-6 relative step-arrow z-10 hover:border-mm-verde-menta transition-colors">
+                            <div class="absolute -top-5 left-1/2 -translate-x-1/2 gradient-deep-dive text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg shadow-lg border-4 border-mm-fondo-premium">1</div>
+                            <div class="text-center mt-4">
+                                <div class="w-16 h-16 mx-auto bg-mm-verde-principal/20 text-mm-verde-menta rounded-xl flex items-center justify-center text-3xl mb-4">
+                                    <i class="fa-solid fa-video"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-white mb-2">Clases en Vivo</h3>
+                                <p class="text-gray-400 text-sm">
+                                    Empezamos aquí. Docentes especialistas diseccionan el tema. Interactúa y pregunta en tiempo real.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- PASO 2 -->
+                        <div class="flex-1 bg-mm-gris-oscuro border border-gray-700 rounded-2xl p-6 relative step-arrow z-10 hover:border-mm-verde-menta transition-colors">
+                            <div class="absolute -top-5 left-1/2 -translate-x-1/2 gradient-deep-dive text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg shadow-lg border-4 border-mm-fondo-premium">2</div>
+                            <div class="text-center mt-4">
+                                <div class="w-16 h-16 mx-auto bg-mm-verde-principal/20 text-mm-verde-menta rounded-xl flex items-center justify-center text-3xl mb-4">
+                                    <i class="fa-solid fa-layer-group"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-white mb-4">Consolidación</h3>
+                                
+                                <div class="space-y-3 text-left bg-mm-fondo-premium/50 p-4 rounded-xl">
+                                    <div class="flex items-center gap-3">
+                                        <i class="fa-solid fa-check text-mm-verde-menta"></i>
+                                        <span class="text-sm text-gray-300"><strong>20 Preguntas</strong> Banqueo</span>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <i class="fa-solid fa-check text-mm-verde-menta"></i>
+                                        <span class="text-sm text-gray-300"><strong>20 Flashcards</strong> Yield</span>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <i class="fa-solid fa-check text-mm-verde-menta"></i>
+                                        <span class="text-sm text-gray-300"><strong>1 Guía</strong> Estudio</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PASO 3 -->
+                        <div class="flex-1 bg-mm-gris-oscuro border border-gray-700 rounded-2xl p-6 relative z-10 hover:border-mm-verde-menta transition-colors">
+                            <div class="absolute -top-5 left-1/2 -translate-x-1/2 gradient-deep-dive text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg shadow-lg border-4 border-mm-fondo-premium">3</div>
+                            <div class="text-center mt-4">
+                                <div class="w-16 h-16 mx-auto bg-mm-verde-principal/20 text-mm-verde-menta rounded-xl flex items-center justify-center text-3xl mb-4">
+                                    <i class="fa-solid fa-chart-line"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-white mb-2">Simulacro Semanal</h3>
+                                <p class="text-gray-400 text-sm mb-4">
+                                    Cada domingo medimos tu progreso con un examen real.
+                                </p>
+                                <span class="inline-block bg-mm-danger/20 text-mm-danger text-xs font-bold px-3 py-1 rounded-full border border-mm-danger/30">
+                                    Lo que no se mide, no se mejora.
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PASO 4: FASE KILLER (Mantiene ROJO por semántica de "Peligro/Intensidad") -->
+                <div class="relative z-20">
+                    <div class="absolute -top-5 left-1/2 -translate-x-1/2 bg-mm-danger text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg shadow-lg border-4 border-mm-fondo-premium z-30">4</div>
+                    
+                    <div class="relative bg-gradient-to-r from-red-900/80 to-mm-gris-oscuro p-8 rounded-2xl border border-red-500/50 overflow-hidden shadow-[0_0_30px_rgba(239,35,60,0.2)] mt-8">
+                        <div class="absolute -right-10 top-0 text-9xl text-red-500/10 rotate-12"><i class="fa-solid fa-fire"></i></div>
+                        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6 pt-2">
+                            <div>
+                                <span class="bg-red-600 text-white text-xs font-bold px-3 py-1 rounded mb-2 inline-block uppercase tracking-wider">Último Mes</span>
+                                <h3 class="text-3xl md:text-4xl font-heading font-extrabold text-white mb-2">&#128293; FASE KILLER</h3>
+                                <p class="text-gray-200 text-lg">Subimos la intensidad al 200%: Simulacros diarios y repaso "muerte súbita".</p>
+                            </div>
+                            <div class="text-center md:text-right">
+                                <!-- CAMBIO 4: Todos los botones de inscripción llevan a MorganoMedic.com/morganoboard -->
+                                <a href="https://MorganoMedic.com/morganoboard" class="inline-block bg-white text-red-600 font-bold px-6 py-3 rounded-full hover:bg-gray-100 transition-colors no-underline">
+                                    QUIERO EL RETO
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECCIÓN: DIFERENCIACIÓN (Fondo Gris Oscuro) -->
+        <section class="py-24 bg-mm-gris-oscuro border-t border-gray-800 overflow-hidden">
+            <div class="container mx-auto px-4 max-w-7xl">
+                
+                <div class="flex flex-col lg:flex-row items-center justify-center gap-8 mb-16">
+                    <div class="text-center lg:text-left">
+                        <h2 class="text-3xl md:text-5xl font-heading font-bold mb-4 text-white">
+                            ¿POR QUÉ SOMOS <span class="text-mm-verde-menta">DIFERENTES?</span>
+                        </h2>
+                        <p class="text-xl text-gray-400 max-w-2xl">Mientras otras academias te venden "horas de video", nosotros te vendemos tu plaza.</p>
+                    </div>
+                    <div class="relative w-48 h-48 lg:w-64 lg:h-64 animate-float">
+                        <div class="absolute inset-0 bg-mm-verde-menta/20 blur-[60px] rounded-full"></div>
+                        <img src="https://julvopsuooinryzugwws.supabase.co/storage/v1/object/public/Imagenes/Llamita%20rompiendo%20libros.png" alt="Morgano Llama" class="relative z-10 w-full h-full object-contain drop-shadow-2xl">
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Cards de Diferenciación -->
+                    <div class="bg-mm-fondo-premium p-8 rounded-3xl border border-mm-verde-principal/30 hover:border-mm-verde-menta hover:-translate-y-2 transition-all duration-300 group">
+                        <div class="w-14 h-14 bg-mm-verde-menta/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-mm-verde-menta/20 transition-colors">
+                            <i class="fa-solid fa-crosshairs text-2xl text-mm-verde-menta"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">1. Las "Fijas" (Anti-Relleno)</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed">
+                            Eliminamos el ruido. Nos enfocamos obsesivamente en el 20% de los temas que resuelven el 80% del examen.
+                        </p>
+                    </div>
+
+                    <div class="bg-mm-fondo-premium p-8 rounded-3xl border border-mm-verde-principal/30 hover:border-mm-verde-menta hover:-translate-y-2 transition-all duration-300 group">
+                        <div class="w-14 h-14 bg-mm-verde-menta/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-mm-verde-menta/20 transition-colors">
+                            <i class="fa-solid fa-users-viewfinder text-2xl text-mm-verde-menta"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">2. Comunidad Killer</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed">
+                            No eres un lobo solitario. Comparte mnemotecnias y rodéate de gente con la misma hambre.
+                        </p>
+                    </div>
+                    
+                    <div class="bg-mm-fondo-premium p-8 rounded-3xl border border-mm-verde-principal/30 hover:border-mm-verde-menta hover:-translate-y-2 transition-all duration-300 group">
+                        <div class="w-14 h-14 bg-mm-verde-menta/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-mm-verde-menta/20 transition-colors">
+                            <i class="fa-solid fa-laptop-medical text-2xl text-mm-verde-menta"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">3. Plataforma Virtual 24/7</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed">
+                            Tu preparación no tiene horario. Nuestra Plataforma Virtual almacena todo: clases en HD, bancos y métricas.
+                        </p>
+                    </div>
+
+                    <div class="bg-mm-fondo-premium p-8 rounded-3xl border border-mm-verde-principal/30 hover:border-mm-verde-menta hover:-translate-y-2 transition-all duration-300 group">
+                        <div class="w-14 h-14 bg-mm-verde-menta/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-mm-verde-menta/20 transition-colors">
+                            <i class="fa-solid fa-magnifying-glass-chart text-2xl text-mm-verde-menta"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">4. Seguimiento Obsesivo</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed">
+                            Si no entras a clases o fallas simulacros, nuestro equipo te contactará.
+                        </p>
+                    </div>
+
+                    <div class="bg-mm-fondo-premium p-8 rounded-3xl border border-mm-verde-principal/30 hover:border-mm-verde-menta hover:-translate-y-2 transition-all duration-300 group">
+                        <div class="w-14 h-14 bg-mm-verde-menta/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-mm-verde-menta/20 transition-colors">
+                            <i class="fa-solid fa-trophy text-2xl text-mm-verde-menta"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">5. Ranking Competitivo</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed">
+                            Publicamos un ranking semanal para que midas tu nivel real frente a otros postulantes.
+                        </p>
+                    </div>
+
+                    <div class="bg-mm-fondo-premium p-8 rounded-3xl border border-mm-verde-principal/30 hover:border-mm-verde-menta hover:-translate-y-2 transition-all duration-300 group">
+                        <div class="w-14 h-14 bg-mm-verde-menta/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-mm-verde-menta/20 transition-colors">
+                            <i class="fa-solid fa-file-shield text-2xl text-mm-verde-menta"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">6. Soporte Burocrático</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed">
+                            Te asesoramos en la inscripción, adjudicación y sorteo. Resolvemos tus dudas legales.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: DOCENTES (Fondo Base) - ID AGREGADO PARA NAVEGACIÓN -->
+        <section id="doctores" class="py-24 bg-mm-fondo-premium relative overflow-hidden border-t border-mm-gris-oscuro">
+            <div class="container mx-auto px-4 max-w-7xl">
+                <h2 class="text-3xl font-heading font-bold text-center mb-12 text-white">Aprende de los que ya <span class="text-mm-verde-menta">recorrieron el camino</span></h2>
+                
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Dr. Octavio -->
+                    <div class="bg-mm-gris-oscuro rounded-2xl overflow-hidden shadow-lg card-zoom group border border-gray-700">
+                        <div class="h-64 bg-gray-700 overflow-hidden relative">
+                            <img src="https://i.ibb.co/tph8LMGx/Dr-Octavio.png" alt="Dr. Octavio Bustamante" class="w-full h-full object-cover transition-transform duration-500 object-top">
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-lg font-bold text-white mb-1">Dr. Octavio Bustamante</h3>
+                            <p class="text-mm-verde-menta text-xs font-bold uppercase tracking-wider mb-3">Cardiólogo</p>
+                            <p class="text-gray-400 text-xs leading-snug">Egresado del Hospital Regional de Ica. Maestría en Gestión.</p>
+                        </div>
+                    </div>
+                    <!-- Dra. Gina -->
+                    <div class="bg-mm-gris-oscuro rounded-2xl overflow-hidden shadow-lg card-zoom group border border-gray-700">
+                        <div class="h-64 bg-gray-700 overflow-hidden relative">
+                            <img src="https://i.ibb.co/N61HK7Ht/Dra-Gina-Munive.png" alt="Dra. Gina Munive" class="w-full h-full object-cover transition-transform duration-500 object-top">
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-lg font-bold text-white mb-1">Dra. Gina Munive</h3>
+                            <p class="text-mm-verde-menta text-xs font-bold uppercase tracking-wider mb-3">Cirujana General</p>
+                            <p class="text-gray-400 text-xs leading-snug">Docente exclusiva. Aprobó Revalida 2024.</p>
+                        </div>
+                    </div>
+                    <!-- Dra. Mayra -->
+                    <div class="bg-mm-gris-oscuro rounded-2xl overflow-hidden shadow-lg card-zoom group border border-gray-700">
+                        <div class="h-64 bg-gray-700 overflow-hidden relative">
+                            <img src="https://i.ibb.co/GvtCJR2c/Dra-Mayra.png" alt="Dra. Mayra Cullanco" class="w-full h-full object-cover transition-transform duration-500 object-top">
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-lg font-bold text-white mb-1">Dra. Mayra Cullanco</h3>
+                            <p class="text-mm-verde-menta text-xs font-bold uppercase tracking-wider mb-3">Admin. y Gestión</p>
+                            <p class="text-gray-400 text-xs leading-snug">Primer puesto en admisión. Destacada en ENAM.</p>
+                        </div>
+                    </div>
+                    <!-- Dra. Franci -->
+                    <div class="bg-mm-gris-oscuro rounded-2xl overflow-hidden shadow-lg card-zoom group border border-gray-700">
+                        <div class="h-64 bg-gray-700 overflow-hidden relative">
+                            <img src="https://i.ibb.co/7JvMC6t2/Dra-Franci.png" alt="Dra. Franci Calvo" class="w-full h-full object-cover transition-transform duration-500 object-top">
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-lg font-bold text-white mb-1">Dra. Franci Calvo</h3>
+                            <p class="text-mm-verde-menta text-xs font-bold uppercase tracking-wider mb-3">Médico Internista</p>
+                            <p class="text-gray-400 text-xs leading-snug">Residente Hospital Regional de Ica.</p>
+                        </div>
+                    </div>
+                    <!-- Dr. Valody -->
+                    <div class="bg-mm-gris-oscuro rounded-2xl overflow-hidden shadow-lg card-zoom group border border-gray-700">
+                        <div class="h-64 bg-gray-700 overflow-hidden relative">
+                            <img src="https://i.ibb.co/Rkzvnczc/Dr-Valody-1.png" alt="Dr. Valody" class="w-full h-full object-cover transition-transform duration-500 object-top">
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-lg font-bold text-white mb-1">Dr. Valody</h3>
+                            <p class="text-mm-verde-menta text-xs font-bold uppercase tracking-wider mb-3">Pediatra</p>
+                            <p class="text-gray-400 text-xs leading-snug">Formado en el Instituto Nacional de Salud del Niño.</p>
+                        </div>
+                    </div>
+                    <!-- Dr. Miguel -->
+                    <div class="bg-mm-gris-oscuro rounded-2xl overflow-hidden shadow-lg card-zoom group border border-gray-700">
+                        <div class="h-64 bg-gray-700 overflow-hidden relative">
+                            <img src="https://i.ibb.co/xKcXkJK3/Dr-Miguel.png" alt="Dr. Miguel Arce" class="w-full h-full object-cover transition-transform duration-500 object-top">
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-lg font-bold text-white mb-1">Dr. Miguel Arce</h3>
+                            <p class="text-mm-verde-menta text-xs font-bold uppercase tracking-wider mb-3">Salud Pública</p>
+                            <p class="text-gray-400 text-xs leading-snug">Doctor en Salud Pública. Magíster en Gerencia.</p>
+                        </div>
+                    </div>
+                    <!-- Dr. Luigi -->
+                    <div class="bg-mm-gris-oscuro rounded-2xl overflow-hidden shadow-lg card-zoom group border border-gray-700 md:col-span-2">
+                        <div class="h-64 bg-gray-700 overflow-hidden relative">
+                            <img src="https://i.ibb.co/CKy7NLc1/Dr-Luigi.png" alt="Dr. Luigi Hernandez" class="w-full h-full object-cover transition-transform duration-500 object-top">
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-lg font-bold text-white mb-1">Dr. Luigi Hernandez</h3>
+                            <p class="text-mm-verde-menta text-xs font-bold uppercase tracking-wider mb-3">Médico General</p>
+                            <p class="text-gray-400 text-xs leading-snug">Servicio de Emergencia H.R.I. Especialista en Innovación.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: TESTIMONIOS (Fondo Base) - ID AGREGADO PARA NAVEGACIÓN -->
+        <section id="resenas" class="py-20 bg-mm-fondo-premium">
+            <div class="container mx-auto px-4 max-w-7xl text-center">
+                <h2 class="text-3xl font-heading font-bold mb-12 text-white">Resultados que <span class="text-gradient-premium">Hablan por sí Solos</span></h2>
+                
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 text-left">
+                    <!-- Testimonio 1 -->
+                    <div class="bg-mm-gris-oscuro p-6 rounded-xl border border-gray-700 relative flex flex-col hover:border-mm-verde-menta transition-colors">
+                        <div class="flex text-yellow-500 mb-3 text-sm"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                        <p class="text-gray-300 text-sm italic mb-6 flex-1">"MorganoMedic cambió mi chip. Los simulacros son tan reales que el día del examen sentí que estaba resolviendo uno más en casa."</p>
+                        <div class="flex items-center gap-3 border-t border-gray-700 pt-4">
+                            <div class="w-10 h-10 bg-gray-600 rounded-full overflow-hidden">
+                                <img src="https://i.ibb.co/k2c8Rz40/alumno1.png" alt="Fiorella Espinoza" class="w-full h-full object-cover">
+                            </div>
+                            <div>
+                                <p class="font-bold text-white text-sm">Fiorella Espinoza</p>
+                                <p class="text-xs text-gray-500">Enfermería</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Testimonio 2 -->
+                    <div class="bg-mm-gris-oscuro p-6 rounded-xl border border-gray-700 relative flex flex-col hover:border-mm-verde-menta transition-colors">
+                        <div class="flex text-yellow-500 mb-3 text-sm"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                        <p class="text-gray-300 text-sm italic mb-6 flex-1">"El acompañamiento es real. No eres un número más. Los doctores identificaron mis puntos débiles en Cirugía."</p>
+                        <div class="flex items-center gap-3 border-t border-gray-700 pt-4">
+                             <div class="w-10 h-10 bg-gray-600 rounded-full overflow-hidden">
+                                <img src="https://i.ibb.co/DDQK6W7m/alumno2.png" alt="Edith Zea" class="w-full h-full object-cover">
+                            </div>
+                            <div>
+                                <p class="font-bold text-white text-sm">Edith Zea Pfoccori</p>
+                                <p class="text-xs text-gray-500">Medicina</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Testimonio 3 -->
+                    <div class="bg-mm-gris-oscuro p-6 rounded-xl border border-gray-700 relative flex flex-col hover:border-mm-verde-menta transition-colors">
+                        <div class="flex text-yellow-500 mb-3 text-sm"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                        <p class="text-gray-300 text-sm italic mb-6 flex-1">"Ver mi nombre en la lista de adjudicados fue el momento más gratificante de mi vida. Todo el esfuerzo valió la pena."</p>
+                        <div class="flex items-center gap-3 border-t border-gray-700 pt-4">
+                             <div class="w-10 h-10 bg-gray-600 rounded-full overflow-hidden">
+                                <img src="https://i.ibb.co/dsgQpBVR/alumno3.png" alt="Isabel Moscoso" class="w-full h-full object-cover">
+                            </div>
+                            <div>
+                                <p class="font-bold text-white text-sm">Isabel Moscoso</p>
+                                <p class="text-xs text-gray-500">Odontología</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Testimonio 4 -->
+                    <div class="bg-mm-gris-oscuro p-6 rounded-xl border border-gray-700 relative flex flex-col hover:border-mm-verde-menta transition-colors">
+                        <div class="flex text-yellow-500 mb-3 text-sm"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                        <p class="text-gray-300 text-sm italic mb-6 flex-1">"Empecé con el Plan Free y la calidad de las flashcards me voló la cabeza. Es una inversión obligatoria."</p>
+                        <div class="flex items-center gap-3 border-t border-gray-700 pt-4">
+                             <div class="w-10 h-10 bg-gray-600 rounded-full overflow-hidden">
+                                <img src="https://i.ibb.co/0pc9Q427/alumno4.png" alt="Leonardo Villegas" class="w-full h-full object-cover">
+                            </div>
+                            <div>
+                                <p class="font-bold text-white text-sm">Leonardo Villegas</p>
+                                <p class="text-xs text-gray-500">Estudiante (Plan Free)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: PRECIOS (Fondo Gris Oscuro) -->
+        <section id="precios" class="py-24 bg-mm-gris-oscuro border-t border-gray-800">
+            <div class="container mx-auto px-4 max-w-6xl">
+                <h2 class="text-3xl md:text-5xl font-heading font-bold text-center mb-12 text-white">ELIGE TU MODALIDAD DE INGRESO</h2>
+                
+                <!-- CAMBIO 1: Se agrega el Plan Gratis (3 columnas ahora) -->
+                <div class="grid md:grid-cols-3 gap-8 items-stretch">
+                    
+                    <!-- Opción 1: Plan Gratis -->
+                    <div class="bg-mm-fondo-premium rounded-3xl p-8 border border-gray-700 opacity-75 hover:opacity-100 transition-all flex flex-col">
+                        <h3 class="text-xl font-bold text-gray-400 mb-2">Plan Gratis</h3>
+                        <p class="text-sm text-gray-500 mb-6">Comienza tu preparación sin costo.</p>
+                        
+                        <div class="text-4xl font-bold text-white mb-2">S/ 0</div>
+                        <span class="text-xs text-gray-500 mb-8">Siempre disponible</span>
+
+                        <ul class="space-y-3 mb-8 flex-1 text-sm text-gray-400">
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-mm-verde-principal"></i> Acceso limitado a Plataforma</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-mm-verde-principal"></i> Clases grabadas seleccionadas</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-mm-verde-principal"></i> Material básico de estudio</li>
+                        </ul>
+                        <!-- CAMBIO 4: Todos los botones de inscripción llevan a MorganoMedic.com/morganoboard -->
+                        <a href="https://MorganoMedic.com/morganoboard" class="block text-center w-full py-3 rounded-xl border border-gray-600 text-white font-bold hover:bg-gray-800 transition-colors no-underline">
+                            Comenzar Gratis
+                        </a>
+                        
+
+                    </div>
+                    
+                                        <!-- Opción 2: Vía Admisión -->
+                    <div class="bg-mm-fondo-premium rounded-3xl p-8 border-2 border-mm-verde-menta relative shadow-2xl shadow-mm-verde-menta/10 flex flex-col transform md:-translate-y-4 md:scale-105 z-10">
+                        <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-mm-verde-menta text-mm-fondo-premium font-bold px-6 py-1 rounded-full text-xs uppercase tracking-wider shadow-lg">
+                            Opción Recomendada
+                        </div>
+                        
+                        <h3 class="text-2xl font-bold text-white mb-2">Vía Proceso de Admisión</h3>
+                        <p class="text-sm text-mm-verde-menta mb-6">Solo para estudiantes comprometidos.</p>
+                        
+                        <div class="flex items-end gap-2 mb-2">
+                            <span class="text-5xl font-bold text-mm-verde-menta">S/ 450</span>
+                            <span class="text-lg text-gray-500 line-through mb-1">S/ 650</span>
+                        </div>
+                        <span class="text-xs text-gray-400 mb-8">Ahorras S/ 200 si apruebas</span>
+
+                        <ul class="space-y-3 mb-8 flex-1 text-sm text-white">
+                            <li class="flex gap-2"><i class="fa-solid fa-check-circle text-mm-verde-menta"></i> <strong>Beca Parcial de S/ 200</strong></li>
+                            <li class="flex gap-2"><i class="fa-solid fa-check-circle text-mm-verde-menta"></i> Acceso Total al Grupo Killer</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-check-circle text-mm-verde-menta"></i> Requiere Entrevista</li>
+                        </ul>
+                        <!-- CAMBIO 4: Todos los botones de inscripción llevan a MorganoMedic.com/morganoboard -->
+                        <a href="https://wa.me/51978308053?text=Hola%20MorganoMedic%2C%20quiero%20ser%20parte%20del%20Grupo%20Killer%2C%20Como%20postulo?" class="block text-center w-full py-4 rounded-xl gradient-tech-flow text-white font-bold btn-glow hover:scale-105 transition-transform shadow-lg no-underline">
+                            POSTULAR A ADMISIÓN
+                        </a>
+
+                    </div>
+                    
+                    <!-- Opción 3: Matrícula Directa -->
+                    <div class="bg-mm-fondo-premium rounded-3xl p-8 border border-gray-700 opacity-75 hover:opacity-100 transition-all flex flex-col">
+                        <h3 class="text-xl font-bold text-gray-400 mb-2">Matrícula Directa</h3>
+                        <p class="text-sm text-gray-500 mb-6">Ingreso inmediato sin filtros.</p>
+                        
+                        <div class="text-4xl font-bold text-white mb-2">S/ 650</div>
+                        <span class="text-xs text-gray-500 mb-8">Pago único</span>
+
+                        <ul class="space-y-3 mb-8 flex-1 text-sm text-gray-400">
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-mm-verde-principal"></i> Acceso a Plataforma</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-mm-verde-principal"></i> Clases en Vivo</li>
+                            <li class="flex gap-2"><i class="fa-solid fa-check text-mm-verde-principal"></i> Sin proceso de selección</li>
+                        </ul>
+                        <!-- CAMBIO 4: Todos los botones de inscripción llevan a MorganoMedic.com/morganoboard -->
+                        <a href="https://wa.me/51978308053?text=Hola%20MorganoMedic%2C%20quiero%20pase%20directo%20al%20Grupo%20Killer" class="block text-center w-full py-3 rounded-xl border border-gray-600 text-white font-bold hover:bg-gray-800 transition-colors no-underline">
+                            Pagar Matrícula Directa
+                        </a>
+            
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN GARANTÍA -->
+        <section class="py-16 bg-gradient-to-b from-mm-fondo-premium to-mm-gris-oscuro border-t border-gray-800 relative overflow-hidden">
+             <div class="absolute inset-0 bg-pattern"></div>
+
+             <div class="container mx-auto px-4 text-center relative z-10">
+                <div class="max-w-4xl mx-auto bg-mm-fondo-premium/80 rounded-3xl p-8 md:p-12 border-2 border-mm-gold shadow-[0_0_40px_rgba(255,215,0,0.15)] backdrop-blur-md transform transition-transform hover:scale-[1.02]">
+                    <div class="inline-flex items-center justify-center p-4 rounded-full bg-mm-gold/10 border border-mm-gold mb-6 animate-bounce-slow">
+                        <i class="fa-solid fa-shield-halved text-5xl text-mm-gold"></i>
+                    </div>
+                    <h3 class="text-3xl md:text-4xl font-heading font-extrabold text-white mb-4">
+                        Garantía "Riesgo Cero"
+                    </h3>
+                    <p class="text-gray-300 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
+                        Estamos tan seguros de nuestro método que te lo ponemos fácil: Si en los primeros <strong>7 días</strong> sientes que MorganoMedic no es para ti, te devolvemos el <span class="text-mm-gold font-bold">100% de tu dinero</span>.
+                    </p>
+                    <div class="mt-6 flex justify-center gap-2 items-center text-sm text-gray-400 font-medium">
+                        <i class="fa-solid fa-check text-mm-gold"></i> Sin preguntas incómodas
+                        <span class="mx-2 text-gray-700">|</span>
+                        <i class="fa-solid fa-check text-mm-gold"></i> Devolución inmediata
+                    </div>
+                </div>
+             </div>
+        </section>
+
+        <!-- PÁGINA 4: ADMISIÓN (CTA FINAL) -->
+        <section id="admision" class="py-24 bg-mm-gris-oscuro border-t border-gray-800">
+            <div class="container mx-auto px-4 max-w-4xl text-center">
+                
+                <div class="bg-mm-fondo-premium rounded-3xl p-10 border-2 border-mm-verde-menta shadow-2xl relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-2 gradient-tech-flow"></div>
+                    
+                    <h2 class="text-3xl md:text-4xl font-heading font-bold text-white mb-6">¿Cómo Ingresar?</h2>
+                    <p class="text-gray-300 mb-8 text-lg">
+                        El Grupo KILLER no es para todos. Postula ahora para acceder al precio especial.
+                    </p>
+
+                    <div class="flex flex-col md:flex-row justify-center gap-4">
+                        <!-- CAMBIO 4: Todos los botones de inscripción llevan a MorganoMedic.com/morganoboard -->
+                        <a href="https://wa.me/51978308053?text=Hola%20MorganoMedic%2C%20quiero%20ser%20parte%20del%20Grupo%20Killer%2C%20Como%20postulo?" class="gradient-tech-flow text-white font-bold text-xl px-12 py-5 rounded-xl shadow-lg btn-glow hover:scale-105 transition-transform flex items-center justify-center gap-3 no-underline">
+                            &#128640; Quiero Postular ahora
+                        </a>
+                    </div>
+                    
+                    <div class="mt-8 flex justify-center gap-8 text-sm text-gray-500">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-check text-mm-verde-menta"></i> Vacantes Limitadas</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- FOOTER ORIGINAL IMPLEMENTADO -->
+        <footer class="bg-transparent text-white border-t border-gray-800 mt-16">
+            <div class="mx-auto w-full max-w-7xl px-6 py-16">
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-8">
+                    <div class="col-span-2 md:col-span-1">
+                        <a href="index.html"><img src="https://i.ibb.co/9k43qpSZ/Logo-Blanco.png" alt="Logo MorganoMedic" class="h-8 w-auto mb-4"></a>
+                        <p class="text-gray-400 text-sm">La preparación inteligente para los médicos del futuro.</p>
+                        <div class="flex gap-4 mt-6">
+                            <a href="https://www.instagram.com/morganomedic/" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-mm-verde-menta">  
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                            </a>
+                            <a href="https://www.facebook.com/MorganoMedic" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-mm-verde-menta">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+                            </a>
+                            <a href="https://www.tiktok.com/@morganomedic" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-mm-verde-menta"> 
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M9 12a4 4 0 1 0 4 4v-12a5 5 0 0 0 5 5"></path> </svg>
+                            </a>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="font-poppins font-bold text-white">Producto</h3>
+                        <ul class="mt-4 space-y-3 list-none p-0">
+                            <li><a href="#cursos" class="text-gray-400 hover:text-mm-verde-menta no-underline">Cursos</a></li>
+                            <li><a href="#precios" class="text-gray-400 hover:text-mm-verde-menta no-underline">Planes</a></li>
+                            <li><a href="#metodo" class="text-gray-400 hover:text-mm-verde-menta no-underline">Nuestro Método</a></li>
+                            <li><a href="#resenas" class="text-gray-400 hover:text-mm-verde-menta no-underline">Comunidad</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="font-poppins font-bold text-white">Blog</h3>
+                        <ul class="mt-4 space-y-3 list-none p-0">
+                            <li><a href="#" class="text-gray-400 hover:text-mm-verde-menta no-underline">Eventos</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-mm-verde-menta no-underline">Foro</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="font-poppins font-bold text-white">Compañía</h3>
+                        <ul class="mt-4 space-y-3 list-none p-0">
+                            <li><a href="#" class="text-gray-400 hover:text-mm-verde-menta no-underline">Sobre nosotros</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-mm-verde-menta no-underline">Contacto</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="font-poppins font-bold text-white">Legal</h3>
+                        <ul class="mt-4 space-y-3 list-none p-0">
+                            <li><a href="#" class="text-gray-400 hover:text-mm-verde-menta no-underline">Términos</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-mm-verde-menta no-underline">Privacidad</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="mt-12 pt-8 border-t border-gray-800 text-center text-gray-500 text-sm">
+                    <p>&copy; 2025 MorganoMedic. Todos los derechos reservados.</p>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Floating WhatsApp Button (Del Original) -->
+        <a href="https://wa.me/51978308053?text=Hola%20MorganoMedic%2C%20vengo%20de%20la%20web%20y%20tengo%20una%20consulta" target="_blank" class="fixed bottom-6 right-6 bg-[#25D366] text-white w-16 h-16 rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform z-40 no-underline">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M16.6,14.2c-0.2-0.1-1.5-0.7-1.7-0.8c-0.2-0.1-0.4-0.1-0.6,0.1c-0.2,0.2-0.7,0.8-0.8,1c-0.1,0.2-0.3,0.2-0.5,0.1 c-0.2-0.1-1-0.4-1.9-1.2c-0.7-0.6-1.2-1.4-1.3-1.6c-0.1-0.2,0-0.4,0.1-0.5c0.1-0.1,0.2-0.3,0.4-0.4c0.1-0.1,0.2-0.2,0.3-0.4 c0.1-0.1,0-0.3,0-0.4C10.7,9.4,10,8,9.8,7.5c-0.2-0.5-0.4-0.4-0.6-0.4c-0.2,0-0.4,0-0.6,0c-0.2,0-0.5,0.1-0.8,0.4 c-0.3,0.3-1.1,1.1-1.1,2.6c0,1.5,1.1,3,1.3,3.2c0.2,0.2,2.2,3.4,5.3,4.7c0.7,0.3,1.3,0.5,1.7,0.6c0.7,0.2,1.3,0.2,1.8,0.1 c0.5-0.1,1.5-0.6,1.7-1.2c0.2-0.6,0.2-1.1,0.1-1.2C17,14.3,16.8,14.3,16.6,14.2z M12,2C6.5,2,2,6.5,2,12s4.5,10,10,10 c5.5,0,10-4.5,10-10S17.5,2,12,2z M12,20.5c-4.7,0-8.5-3.8-8.5-8.5S7.3,3.5,12,3.5s8.5,3.8,8.5,8.5S16.7,20.5,12,20.5z"></path></svg>
+        </a>
+
+    </div> 
+</body>
+</html>

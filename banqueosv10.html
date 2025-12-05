@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Centro de Banqueo - MorganoMedic</title>
+
+  <!-- Google Fonts: carga no bloqueante + swap -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap">
+  </noscript>
+
+  <style>
+    :root {
+      /* Paleta de MorganoMedic v2.1 */
+      --verde-principal: #20807C;
+      --menta-tech: #48E5C2;
+      --texto-principal: #1D2734;
+      --texto-secundario: #6c757d;
+      --fondo-principal: #F4F7F5;
+      --superficie-color: #FFFFFF;
+      --borde-color: #EAEBEB;
+      --blanco: #FFFFFF;
+      
+      /* Colores de Acento Sugeridos */
+      --acento-coral: #FF6B6B; /* 'error' alias */
+      --acento-ambar: #FFAA00;
+      --acento-violeta: #9333EA;
+      
+      --font-titulos: 'Poppins', sans-serif;
+      --font-cuerpo: 'Inter', sans-serif;
+      
+      /* Gradientes sugeridos */
+      --gradiente-tech-flow: linear-gradient(90deg, #48E5C2 0%, #00B4D8 100%);
+      --gradiente-deep-dive: linear-gradient(90deg, #20807C 0%, #48E5C2 100%);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: var(--font-cuerpo); color: var(--texto-principal);
+      background-color: var(--fondo-principal); margin: 0;
+      -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    }
+    .morganoboard-hidden { display: none !important; }
+
+    /* --- ESTRUCTURA PRINCIPAL --- */
+    /* CORRECCIÓN: El padding-left debe coincidir con el ancho del sidebar para evitar la superposición */
+    .page-wrapper { min-height: 100vh; padding-left: 250px; transition: padding-left 0.3s ease; }
+    .sidebar {
+      width: 250px; background-color: var(--superficie-color); border-right: 1px solid var(--borde-color);
+      display: flex; flex-direction: column; align-items: flex-start; padding: 2rem 1.5rem; gap: 3rem;
+      position: fixed; height: 100%; z-index: 100; /* Aumentado z-index por si acaso */
+      left: 0; top: 0; 
+      transition: width 0.3s ease;
+    }
+    .sidebar-logo { width: 44px; height: auto; margin-bottom: 2rem; }
+    .sidebar-nav { width: 100%; display: flex; flex-direction: column; gap: 0.5rem; }
+    .sidebar-btn { 
+      color: var(--texto-secundario); transition: all 0.2s ease;
+      width: 100%;
+      display: flex; align-items: center; justify-content: flex-start;
+      gap: 1rem;
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      position: relative; text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .sidebar-btn:hover { color: var(--verde-principal); background-color: var(--fondo-principal); }
+    .sidebar-btn.active { color: var(--verde-principal); background-color: #e8f2f2; font-weight: 600; }
+    .sidebar-btn.active::before {
+      content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+      width: 4px; height: 24px; background-color: var(--verde-principal); border-radius: 0 4px 4px 0;
+    }
+    .main-content { padding: 2.5rem 3rem; }
+
+    /* --- HEADER --- */
+    .board-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--borde-color);
+    }
+    .board-header h1 { font-family: var(--font-titulos); font-size: 2.25rem; margin: 0; }
+    /* Estilo para la mascota Morgui */
+    .header-title-container { display: flex; align-items: center; gap: 1rem; }
+    .morgui-mascot { height: 60px; }
+
+    .user-profile { display: flex; align-items: center; gap: 1rem; }
+    .user-profile .user-name { font-weight: 600; font-size: 0.95rem; }
+    .user-profile .user-initial {
+      width: 40px; height: 40px; border-radius: 50%; background: var(--gradiente-deep-dive);
+      color: var(--blanco); display: flex; justify-content: center; align-items: center;
+      font-weight: 700; font-family: var(--font-titulos); font-size: 1.1rem;
+    }
+    .user-profile .logout-icon { cursor: pointer; color: var(--texto-secundario); transition: color 0.2s ease; }
+    .user-profile .logout-icon:hover { color: var(--acento-coral); }
+
+    /* --- VISTA DE BANQUEO --- */
+    .view-header {display:flex;align-items:center;gap:1rem;margin-bottom:2rem}
+    .view-header h1 { font-family: var(--font-titulos); font-size: 2.25rem; margin: 0; }
+
+    /* --- SELECCIÓN DE ÁREAS / CATEGORÍAS --- */
+    .area-card {
+      background-color: var(--superficie-color); border: 1px solid var(--borde-color); border-radius: 12px;
+      padding: 1.5rem; margin-bottom: 1rem; cursor: pointer; transition: all 0.3s ease;
+      display: flex; align-items: center; gap: 1.5rem;
+    }
+    .area-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(29,39,52,0.08); border-color: var(--verde-principal); }
+    .area-card-icon {
+      width: 44px; height: 44px; border-radius: 12px; background-color: var(--fondo-principal);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      color: var(--verde-principal);
+    }
+    .area-card-info { flex-grow: 1; }
+    .area-card-info h3 { font-family: var(--font-titulos); font-size: 1.2rem; margin: 0 0 0.25rem 0; }
+    .area-card-info p { margin: 0; font-size: 0.9rem; color: var(--texto-secundario); }
+
+    /* --- ESTILOS PARA VISTA DE CATEGORÍAS EN ESCRITORIO --- */
+    #categories-view .area-card { cursor: default; }
+    .category-card-content { display: flex; flex-direction: row; align-items: center; gap: 1.5rem; flex-grow: 1; width: 1%; }
+    #categories-view .timeline-btn { width: auto; flex-shrink: 0; padding: 10px 20px; }
+
+    /* --- Barra de Progreso para Categorías --- */
+    .progress-bar-container { margin-top: 0.75rem; height: 8px; background-color: var(--borde-color); border-radius: 99px; overflow: hidden; }
+    .progress-bar { height: 100%; background: var(--gradiente-deep-dive); border-radius: 99px; transition: width 0.5s ease-in-out; }
+    .progress-text { font-size: 0.85rem; font-weight: 600; color: var(--verde-principal); }
+
+    /* --- RUTA DE APRENDIZAJE (TIMELINE) --- */
+    .back-button {
+      background: none; border: none; color: var(--verde-principal); font-weight: 600;
+      cursor: pointer; margin-bottom: 1.5rem; font-size: 1rem; padding: 0;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .timeline-item { display: flex; gap: 1.5rem; position: relative; padding-left: 2.5rem; margin-bottom: 1.5rem; }
+    .timeline-connector { position: absolute; left: 18px; top: 40px; bottom: -24px; width: 2px; background-color: var(--borde-color); }
+    .timeline-item:last-child .timeline-connector { display: none; }
+    .timeline-icon { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: absolute; left: 0; top: 0; z-index: 1; box-sizing: border-box; }
+    .timeline-icon svg { width: 20px; height: 20px; }
+    .timeline-content {
+      width: 100%; padding: 1.5rem; background-color: var(--superficie-color);
+      border: 1px solid var(--borde-color); border-radius: 12px; transition: all 0.3s ease;
+    }
+    .timeline-content__title { margin: 0; font-family: var(--font-titulos); font-size: 1.15rem; }
+    .timeline-content__description { margin: 0 0 1.25rem 0; font-size: 0.9rem; color: var(--texto-secundario); line-height: 1.6; }
+    .timeline-btn { width: 100%; padding: 12px; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; transition: all 0.3s ease; font-size: 0.95rem; }
+    .timeline-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .timeline-btn--primary { background: var(--gradiente-tech-flow); color: var(--blanco); }
+    .timeline-btn--secondary { background: var(--fondo-principal); color: var(--texto-principal); border: 1px solid var(--borde-color); }
+    
+    .timeline-btn--upgrade { background-color: var(--acento-violeta); color: var(--blanco); }
+    .timeline-btn--disabled { background: var(--borde-color); color: var(--texto-secundario); cursor: not-allowed; }
+    .timeline-btn--disabled:hover { transform: none; box-shadow: none; }
+
+    .timeline-item--unlocked .timeline-icon { background-color: var(--verde-principal); color: var(--blanco); border: 4px solid var(--menta-tech); box-shadow: 0 0 12px rgba(72,229,194,0.7); }
+    .timeline-item--unlocked .timeline-content { border-color: var(--verde-principal); box-shadow: 0 4px 20px rgba(32,128,124,0.1); }
+    .timeline-item--unlocked + .timeline-item .timeline-connector { background: linear-gradient(to bottom, var(--verde-principal), var(--borde-color)); }
+    
+    .timeline-item--completed .timeline-icon { background-color: var(--verde-principal); color: var(--blanco); }
+    .timeline-item--completed .timeline-connector { background-color: var(--verde-principal); }
+
+    .timeline-item--locked .timeline-icon { background-color: var(--texto-secundario); color: var(--blanco); border: 4px solid var(--borde-color); }
+    .timeline-item--locked .timeline-content { background-color: #FAFAFA; border-color: var(--borde-color); }
+    .timeline-item--locked .timeline-content__title { color: var(--texto-secundario); }
+
+    /* --- Barra de Navegación Móvil --- */
+    .mobile-nav { display: none; position: fixed; bottom: 0; left: 0; width: 100%; background-color: var(--superficie-color); z-index: 1000; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); border-top: 1px solid var(--borde-color); }
+    .mobile-nav-inner { display: flex; justify-content: space-around; align-items: center; }
+    .mobile-nav .sidebar-btn { color: var(--texto-secundario); padding: 0.75rem 0.5rem; flex-grow: 1; flex-direction: column; gap: 0.25rem; font-size: 0.7rem; }
+    .mobile-nav .sidebar-btn .sidebar-text { display: block; }
+    .mobile-nav .sidebar-btn:hover { color: var(--verde-principal); background-color: transparent; }
+    .mobile-nav .sidebar-btn.active { color: var(--verde-principal); background-color: transparent; }
+    .mobile-nav .sidebar-btn.active::before { display: none; }
+
+    /* SKELETONS */
+    @keyframes skeleton-loading { 0% { background-color: #e0e0e0; } 50% { background-color: #f0f0f0; } 100% { background-color: #e0e0e0; } }
+    .skeleton { animation: skeleton-loading 1.5s infinite ease-in-out; background-color: #e0e0e0; border-radius: 8px; }
+    .skeleton-card { display: flex; gap: 1rem; padding: 1.5rem; margin-bottom: 1rem; border: 1px solid var(--borde-color); border-radius: 12px; }
+    .skeleton-icon { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; }
+    .skeleton-text-group { flex-grow: 1; }
+    .skeleton-text { height: 20px; margin-bottom: 10px; }
+    .skeleton-text.short { width: 60%; height: 16px; margin-bottom: 0; }
+
+    /* --- RESPONSIVE --- */
+    @media (max-width: 992px) {
+      .page-wrapper { padding-left: 0; padding-bottom: 80px; }
+      .sidebar { display: none; }
+      .main-content { padding: 2rem 1.5rem; }
+      .board-header h1 { font-size: 1.8rem; }
+      .morgui-mascot { height: 50px; }
+      .mobile-nav { display: flex; } /* Cambiado a flex para centrar */
+      .board-header h1, .view-header h1 { font-size: 1.8rem; }
+    }
+    
+    @media (max-width: 768px) {
+      .main-content { padding: 1.5rem 1rem; }
+      .board-header h1 { font-size: 1.5rem; }
+      .morgui-mascot { height: 40px; }
+      .board-header h1, .view-header h1 { font-size: 1.5rem; }
+      #categories-view .area-card { align-items: flex-start; }
+      .category-card-content { flex-direction: column; align-items: stretch; gap: 0; }
+      #categories-view .area-card-info { width: 100%; }
+      #categories-view .timeline-btn { margin-top: 1rem; width: 100%; padding: 12px; }
+      .timeline-content { padding: 1rem; }
+      .timeline-content__title { font-size: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="page-wrapper" class="page-wrapper morganoboard-hidden">
+  <nav class="sidebar">
+    <a href="/morganoboard">
+      <img src="https://i.ibb.co/Sw432PWW/Icono-Verde.png" alt="MorganoMedic Isotipo" class="sidebar-logo" loading="lazy" decoding="async">
+    </a>
+    <div class="sidebar-nav">
+        <a href="/morganoboard" class="sidebar-btn"><i data-feather="home"></i> <span class="sidebar-text">Inicio</span></a>
+        <a href="/ruta-aprendizaje" class="sidebar-btn"><i data-feather="map"></i> <span class="sidebar-text">Ruta de Aprendizaje</span></a>
+        <a href="/banqueos" class="sidebar-btn active"><i data-feather="target"></i> <span class="sidebar-text">Banqueo Killer</span></a>
+        <a href="/simulacros" class="sidebar-btn"><i data-feather="edit-3"></i> <span class="sidebar-text">Simulacros</span></a>
+        <a href="/ranking" class="sidebar-btn"><i data-feather="bar-chart-2"></i> <span class="sidebar-text">Ranking</span></a>
+        <a href="/notificaciones" class="sidebar-btn"><i data-feather="bell"></i> <span class="sidebar-text">Notificaciones</span></a>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <header class="board-header">
+      <div class="header-title-container">
+        <img src="https://i.ibb.co/ksv9kw9T/Llamita-Killer.png" alt="Mascota Morgui Experta" class="morgui-mascot">
+        <h1>Banqueos Killer</h1>
+      </div>
+      <div class="user-profile">
+        <span class="user-name" id="board-user-name"></span>
+        <div class="user-initial" id="board-user-initial"></div>
+      </div>
+    </header>
+
+    <!-- Contenedor principal que gestiona las vistas -->
+    <div id="view-container">
+      <!-- VISTA 1: Selección de Áreas -->
+      <div id="areas-view">
+        <div id="area-selection-container"><!-- tarjetas dinámicas --></div>
+      </div>
+
+      <!-- VISTA 2: Selección de Categorías -->
+      <div id="categories-view" class="morganoboard-hidden"></div>
+
+      <!-- VISTA 3: Timeline de Banqueos -->
+      <div id="timeline-view" class="morganoboard-hidden"></div>
+    </div>
+  </main>
+</div>
+
+<!-- NAVEGACIÓN MÓVIL -->
+<nav class="mobile-nav">
+  <div class="mobile-nav-inner">
+    <a href="/morganoboard" class="sidebar-btn" title="Inicio"><i data-feather="home"></i><span class="sidebar-text">Inicio</span></a>
+    <a href="/ruta-aprendizaje" class="sidebar-btn" title="Tu Ruta"><i data-feather="map"></i><span class="sidebar-text">Ruta</span></a>
+    <a href="/banqueos" class="sidebar-btn active" title="Banqueo"><i data-feather="target"></i><span class="sidebar-text">Banqueo</span></a>
+    <a href="/simulacros" class="sidebar-btn" title="Simulacros"><i data-feather="edit-3"></i><span class="sidebar-text">Simulacros</span></a>
+    <a href="/ranking" class="sidebar-btn" title="Ranking"><i data-feather="bar-chart-2"></i><span class="sidebar-text">Ranking</span></a>
+  </div>
+</nav>
+
+<!-- Plantillas -->
+<template id="timeline-item-template">
+  <div class="timeline-item">
+    <div class="timeline-connector"></div>
+    <div class="timeline-icon"></div>
+    <div class="timeline-content">
+      <h3 class="timeline-content__title"></h3>
+      <p class="timeline-content__description"></p>
+      <div class="timeline-button-container"></div>
+    </div>
+  </div>
+</template>
+
+<template id="area-skeleton-template">
+  <div class="skeleton-card">
+    <div class="skeleton skeleton-icon"></div>
+    <div class="skeleton-text-group">
+      <div class="skeleton skeleton-text"></div>
+      <div class="skeleton skeleton-text short"></div>
+    </div>
+  </div>
+</template>
+
+<!-- Polyfill requestIdleCallback + Feather Icons -->
+<script>window.requestIdleCallback ||= (fn)=>setTimeout(fn,1);</script>
+<script src="https://unpkg.com/feather-icons" defer></script>
+
+<!-- App optimizada con cache local + SWR -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbygmzsgo6562KdaB5tU_Do_krCtzZaYnzEOr9sAth3K_P62nQXaeX6fZkqUGxlhg1RY/exec';
+
+  // ===== CONFIG CACHE =====
+  const CACHE_TTL_MS = 5 * 60 * 1000; // 5 min
+  const LS_KEYS = {
+    categoriasPrefix: 'mm_categorias_banqueo_v2_', // Prefijo para categorías por programa
+    timelinePrefix: 'mm_timeline_cat_v1_', 
+  };
+
+  let currentUser = null;
+  let allCategoriesData = {};
+
+  // ===== DOM =====
+  const pageWrapper   = document.getElementById('page-wrapper');
+  const areasView     = document.getElementById('areas-view');
+  const categoriesView= document.getElementById('categories-view');
+  const timelineView  = document.getElementById('timeline-view');
+  const areaContainer = document.getElementById('area-selection-container');
+  const userNameEl    = document.getElementById('board-user-name');
+  const userInitialEl = document.getElementById('board-user-initial');
+  const logoutButton  = document.getElementById('morganoboard-logout-button');
+
+  // ===== UTIL CACHE =====
+  const now = () => Date.now();
+  function getCache(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return null;
+      const { t, data } = JSON.parse(raw);
+      if (t && (now() - t) < CACHE_TTL_MS) return { fresh: true, data };
+      return { fresh: false, data };
+    } catch { return null; }
+  }
+  function setCache(key, data) {
+    try { localStorage.setItem(key, JSON.stringify({ t: now(), data })); } catch {}
+  }
+
+  // ===== NAV / VISTAS =====
+  function switchView(viewId) {
+    [areasView, categoriesView, timelineView].forEach(v => {
+      v.classList.toggle('morganoboard-hidden', v.id !== viewId);
+    });
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
+  }
+
+  // ===== ÍCONOS (throttle) =====
+  const renderFeatherIcons = (() => {
+    let scheduled = false;
+    return (options = { width: '1.2em', height: '1.2em' }) => {
+      if (scheduled) return;
+      scheduled = true;
+      requestIdleCallback(() => {
+        scheduled = false;
+        if (window.feather && feather.replace) {
+          try { feather.replace(options); } catch(e){ console.warn(e); }
+        }
+      });
+    };
+  })();
+
+  // ===== SKELETONS =====
+  function showSkeletons(container = areaContainer, count = 4) {
+    container.innerHTML = '';
+    const tpl = document.getElementById('area-skeleton-template')?.content;
+    if (!tpl) return;
+    for (let i = 0; i < count; i++) container.appendChild(tpl.cloneNode(true));
+  }
+
+  // ===== RENDER =====
+  function renderAreaSelection(groupedData) {
+    areaContainer.innerHTML = '';
+    if (Object.keys(groupedData).length === 0) {
+      areaContainer.innerHTML = `<p>Aún no hay banqueos disponibles para tu programa. ¡Vuelve pronto!</p>`;
+      return;
+    }
+    for (const area in groupedData) {
+      const card = document.createElement('div');
+      card.className = 'area-card';
+      card.innerHTML = `
+        <div class="area-card-icon"><i data-feather="layers"></i></div>
+        <div class="area-card-info">
+          <h3>${area}</h3>
+          <p>Explora las categorías de esta área.</p>
+        </div>`;
+      card.addEventListener('click', () => renderCategorySelection(area, groupedData[area]));
+      areaContainer.appendChild(card);
+    }
+    renderFeatherIcons({ width: '1.4em', height: '1.4em' });
+    switchView('areas-view');
+  }
+
+  function renderCategorySelection(areaTitle, categories) {
+    categoriesView.innerHTML = `
+      <div class="view-header">
+        <button class="back-button"><i data-feather="arrow-left"></i> Volver a Áreas</button>
+      </div>
+      <div class="view-header"><h1>${areaTitle}</h1></div>`;
+    categoriesView.querySelector('.back-button').onclick = () => renderAreaSelection(allCategoriesData);
+
+    const frag = document.createDocumentFragment();
+    for (const category of categories) {
+      const card = document.createElement('div');
+      card.className = 'area-card';
+      card.innerHTML = `
+        <div class="area-card-icon"><i data-feather="target"></i></div>
+        <div class="category-card-content">
+          <div class="area-card-info">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h3>${category.titulo}</h3>
+              <span class="progress-text">${category.progreso}%</span>
+            </div>
+            <p>${category.descripcion}</p>
+            <div class="progress-bar-container">
+              <div class="progress-bar" style="width:${category.progreso}%;"></div>
+            </div>
+          </div>
+          <button class="timeline-btn timeline-btn--primary" data-catid="${category.categoriaId}" data-area="${areaTitle}">Ver Banqueos</button>
+        </div>`;
+      frag.appendChild(card);
+    }
+    categoriesView.appendChild(frag);
+
+    categoriesView.addEventListener('click', (e) => {
+      const btn = e.target.closest('button.timeline-btn');
+      if (!btn) return;
+      const categoriaId = btn.getAttribute('data-catid');
+      const area = btn.getAttribute('data-area');
+      const cat = allCategoriesData[area].find(c => String(c.categoriaId) === String(categoriaId));
+      if (cat) renderBanqueoTimeline(cat, area);
+    });
+
+    renderFeatherIcons({ width: '1.4em', height: '1.4em' });
+    switchView('categories-view');
+  }
+
+  async function renderBanqueoTimeline(category, areaTitle) {
+    timelineView.innerHTML = `
+      <div class="view-header">
+        <button class="back-button"><i data-feather="arrow-left"></i> Volver a Categorías</button>
+      </div>
+      <div class="view-header"><h1>${category.titulo}</h1></div>
+      <div id="timeline-loader"></div>`;
+    timelineView.querySelector('.back-button').onclick = () => renderCategorySelection(areaTitle, allCategoriesData[areaTitle]);
+    switchView('timeline-view');
+
+    const loader = document.getElementById('timeline-loader');
+    showSkeletons(loader, 2);
+
+    const tlKey = `${LS_KEYS.timelinePrefix}${category.categoriaId}_${currentUser?.programa || 'general'}`;
+    const cached = getCache(tlKey);
+    if (cached?.data?.banqueos?.length) {
+      loader.innerHTML = '';
+      paintTimeline(loader, cached.data.banqueos);
+    }
+
+    const fresh = await apiCall('getBanqueos', { email: currentUser.email, categoriaId: category.categoriaId });
+    if (fresh.success && Array.isArray(fresh.banqueos)) {
+      setCache(tlKey, { banqueos: fresh.banqueos });
+      if (!cached || JSON.stringify(cached.data.banqueos) !== JSON.stringify(fresh.banqueos)) {
+        loader.innerHTML = '';
+        paintTimeline(loader, fresh.banqueos);
+      }
+    } else if (!cached?.data) {
+      loader.innerHTML = `<p>No hay banqueos disponibles en esta categoría.</p>`;
+    }
+  }
+  
+  function paintTimeline(container, banqueos) {
+    const template = document.getElementById('timeline-item-template');
+    if (!template) return;
+
+    const icons = { 
+        completed: `<i data-feather="check"></i>`, 
+        unlocked: `<i data-feather="play"></i>`,
+        locked: `<i data-feather="lock"></i>`
+    };
+    const frag = document.createDocumentFragment();
+
+    for (const b of banqueos) {
+      const clone = template.content.cloneNode(true);
+      const item = clone.querySelector('.timeline-item');
+      const iconContainer = item.querySelector('.timeline-icon');
+      const titleEl = item.querySelector('.timeline-content__title');
+      const descEl = item.querySelector('.timeline-content__description');
+      const buttonContainer = item.querySelector('.timeline-button-container');
+
+      let status;
+      if (b.completado) {
+        status = 'completed';
+      } else if (b.tieneAcceso) {
+        status = 'unlocked';
+      } else {
+        status = 'locked';
+      }
+
+      item.className = `timeline-item timeline-item--${status}`;
+      titleEl.textContent = b.titulo;
+      descEl.textContent = `Contiene ${b.numPreguntas} preguntas. Tienes ${b.tiempoSegundos} segundos por pregunta.`;
+      
+      const btn = document.createElement('button');
+      btn.className = 'timeline-btn';
+
+      switch (status) {
+        case 'completed':
+          iconContainer.innerHTML = icons.completed;
+          btn.classList.add('timeline-btn--secondary');
+          btn.textContent = 'Repasar Banqueo';
+          btn.onclick = () => window.location.assign(`/morganoboard/repaso?resultadoId=${b.resultadoId}`);
+          break;
+        case 'unlocked':
+          iconContainer.innerHTML = icons.unlocked;
+          btn.classList.add('timeline-btn--primary');
+          btn.textContent = 'Iniciar Banqueo';
+          btn.onclick = () => window.location.assign(`quizbanqueo?banqueoId=${b.banqueoID}&tiempoSegundos=${b.tiempoSegundos}`);
+          break;
+        case 'locked':
+          iconContainer.innerHTML = icons.locked;
+          titleEl.textContent += ` (Requiere Plan ${b.planRequerido || 'Superior'})`;
+          btn.classList.add('timeline-btn--upgrade');
+          btn.textContent = 'Mejorar Plan para Desbloquear';
+          btn.onclick = () => window.location.href = '/precios';
+          break;
+      }
+      
+      buttonContainer.appendChild(btn);
+      frag.appendChild(clone);
+    }
+    container.appendChild(frag);
+    renderFeatherIcons();
+  }
+
+  // ===== API robusta =====
+  async function apiCall(action, payload) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort('timeout'), 15000);
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action, payload }),
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        signal: controller.signal,
+        keepalive: false
+      });
+      clearTimeout(timeout);
+      if (!res.ok) throw new Error(`Error del servidor: ${res.status}`);
+      return await res.json();
+    } catch (error) {
+      console.error('API Call Error:', error);
+      return { success: false, message: error?.message || 'Error de conexión.' };
+    }
+  }
+
+  // ===== INIT cache-first + SWR =====
+  async function initializePage() {
+    try {
+      const userString = localStorage.getItem('morganoUser');
+      if (!userString) { window.location.href = '/morganoboard'; return; }
+      currentUser = JSON.parse(userString);
+
+      const firstName = (currentUser.nombres || 'Usuario').split(' ')[0];
+      userNameEl.textContent = currentUser.username || firstName;
+      userInitialEl.textContent = firstName.charAt(0).toUpperCase();
+    
+      pageWrapper.classList.remove('morganoboard-hidden');
+      renderFeatherIcons();
+      showSkeletons();
+      
+      const categoriasCacheKey = LS_KEYS.categoriasPrefix + (currentUser.programa || 'general');
+
+      // 1) Pinta desde cache si existe
+      const cached = getCache(categoriasCacheKey);
+      if (cached?.data) { 
+        const grouped = groupByArea(cached.data);
+        allCategoriesData = grouped;
+        renderAreaSelection(allCategoriesData);
+      }
+
+      // 2) Refresca en segundo plano y repinta si cambió
+      const response = await apiCall('getCategoriasBanqueo', { email: currentUser.email });
+      if (response.success && Array.isArray(response.categorias)) {
+        const needRepaint = !cached || JSON.stringify(cached.data) !== JSON.stringify(response.categorias);
+        setCache(categoriasCacheKey, response.categorias);
+        if (needRepaint) {
+          const grouped = groupByArea(response.categorias);
+          allCategoriesData = grouped;
+          renderAreaSelection(allCategoriesData);
+        }
+      } else if (!cached) {
+        areaContainer.innerHTML = `<p style="color: var(--acento-coral)">${response.message || 'No se pudieron cargar las categorías.'}</p>`;
+      }
+    } catch (e) {
+      console.error("Error al inicializar:", e);
+      areaContainer.innerHTML = `<p style="color: var(--acento-coral)">Ocurrió un error inesperado al cargar la página.</p>`;
+    }
+  }
+
+  function groupByArea(list) {
+    return list.reduce((acc, cat) => {
+      const area = cat.areaAcademica || 'General';
+      (acc[area] ||= []).push(cat);
+      return acc;
+    }, {});
+  }
+
+  if (logoutButton) {
+    logoutButton.addEventListener('click', () => {
+      localStorage.removeItem('morganoUser');
+      window.location.href = '/morganoboard';
+    });
+  }
+
+  initializePage();
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(console.warn);
+  }
+});
+</script>
+</body>
+</html>
+
